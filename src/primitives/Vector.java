@@ -7,26 +7,24 @@ import static primitives.Util.isZero;
  */
 public class Vector extends Point {
 
-    /** Unit vector along z-axis */
-    public static final Vector AXIS_Z = new Vector(0, 0, 1);
-
     /**
-     * Constructor from three coordinate values.
+     * Constructor with three coordinates
      *
      * @param x x coordinate
      * @param y y coordinate
      * @param z z coordinate
-     * @throws IllegalArgumentException if this is the zero vector
      */
     public Vector(double x, double y, double z) {
         this(new Double3(x, y, z));
     }
+    /** Unit vector in the positive Z-axis direction. */
+
+    public static final Vector AXIS_Z = new Vector(0, 0, 1);
 
     /**
-     * Constructor from Double3.
+     * Constructor with Double3
      *
-     * @param xyz coordinate triad
-     * @throws IllegalArgumentException if this is the zero vector
+     * @param xyz triad of coordinates
      */
     public Vector(Double3 xyz) {
         super(xyz);
@@ -35,9 +33,9 @@ public class Vector extends Point {
     }
 
     /**
-     * Adds another vector to this vector.
+     * Vector addition
      *
-     * @param other the other vector
+     * @param other other vector
      * @return new vector which is the sum
      */
     public Vector add(Vector other) {
@@ -45,20 +43,30 @@ public class Vector extends Point {
     }
 
     /**
-     * Scales this vector by a scalar.
+     * Vector subtraction
+     *
+     * @param other other vector
+     * @return new vector which is the difference
+     */
+    public Vector subtract(Vector other) {
+        return new Vector(_xyz.subtract(other._xyz));
+    }
+
+    /**
+     * Scalar multiplication
      *
      * @param scalar scaling factor
-     * @return new scaled vector
+     * @return scaled vector
      */
     public Vector scale(double scalar) {
         return new Vector(_xyz.scale(scalar));
     }
 
     /**
-     * Calculates the dot product of this vector with another vector.
+     * Dot product
      *
-     * @param other the other vector
-     * @return dot product value
+     * @param other other vector
+     * @return dot product result
      */
     public double dotProduct(Vector other) {
         return _xyz._d1() * other._xyz._d1()
@@ -67,9 +75,9 @@ public class Vector extends Point {
     }
 
     /**
-     * Calculates the cross product of this vector with another vector.
+     * Cross product
      *
-     * @param other the other vector
+     * @param other other vector
      * @return cross product vector
      */
     public Vector crossProduct(Vector other) {
@@ -81,7 +89,7 @@ public class Vector extends Point {
     }
 
     /**
-     * Calculates the squared length of the vector.
+     * Length squared of the vector
      *
      * @return squared length
      */
@@ -90,7 +98,7 @@ public class Vector extends Point {
     }
 
     /**
-     * Calculates the length of the vector.
+     * Length of the vector
      *
      * @return vector length
      */
@@ -99,7 +107,7 @@ public class Vector extends Point {
     }
 
     /**
-     * Returns a normalized copy of this vector.
+     * Normalized vector
      *
      * @return normalized vector
      */

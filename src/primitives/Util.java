@@ -31,7 +31,6 @@ public final class Util {
 
     /** Don't let anyone instantiate this class. */
     private Util() {}
-
     /**
      * Extracts the unbiased exponent of a {@code double}.
      * <p>
@@ -48,9 +47,9 @@ public final class Util {
      * </pre>
      *
      * where the stored exponent is biased by 1023.
-     * </p>
-     * @param  num the number
-     * @return     the unbiased exponent
+     *
+     * @param num the number
+     * @return the unbiased exponent
      */
     private static int getExp(double num) {
         // Extract the unbiased exponent from the IEEE-754 double representation:

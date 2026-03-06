@@ -23,10 +23,8 @@ public class Plane extends Geometry {
      * @param p3 third point
      */
     public Plane(Point p1, Point p2, Point p3) {
-        _q = p1;
-        Vector v1 = p2.subtract(p1);
-        Vector v2 = p3.subtract(p1);
-        _normal = v1.crossProduct(v2).normalize();
+        _q = null;
+        _normal = null;
     }
 
     /**
