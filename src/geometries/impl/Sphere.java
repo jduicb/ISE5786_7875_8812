@@ -1,0 +1,30 @@
+package geometries.impl;
+
+import geometries.api.RadialGeometry;
+import primitives.Point;
+import primitives.Vector;
+
+/**
+ * Represents a sphere in 3D Cartesian coordinate system.
+ */
+public class Sphere extends RadialGeometry {
+
+    /** Center point of the sphere */
+    private final Point _center;
+
+    /**
+     * Constructor with center point and radius.
+     *
+     * @param center center point
+     * @param radius sphere radius
+     */
+    public Sphere(Point center, double radius) {
+        super(radius);
+        _center = center;
+    }
+
+    @Override
+    public Vector getNormal(Point point) {
+        return null;
+    }
+}
