@@ -1,6 +1,5 @@
 package geometries.impl;
 
-import geometries.api.RadialGeometry;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;

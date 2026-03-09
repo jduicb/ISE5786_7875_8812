@@ -23,7 +23,7 @@ public class Plane extends Geometry {
      * @param p3 third point
      */
     public Plane(Point p1, Point p2, Point p3) {
-        _q = null;
+        _q = p1;
         _normal = null;
     }
 

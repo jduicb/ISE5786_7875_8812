@@ -1,9 +1,12 @@
-package geometries.api;
+package geometries.impl;
+
+import geometries.api.Geometry;
 
 /**
  * Abstract base class for all radial geometries.
  */
 public abstract class RadialGeometry extends Geometry {
+    protected final double _radiusSquared;
 
     /** Radius of the geometry */
     protected final double _radius;
@@ -15,5 +18,6 @@ public abstract class RadialGeometry extends Geometry {
      */
     public RadialGeometry(double radius) {
         _radius = radius;
+        _radiusSquared = radius*radius;
     }
 }
