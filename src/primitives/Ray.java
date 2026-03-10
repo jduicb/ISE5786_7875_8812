@@ -25,23 +25,23 @@ public final class Ray {
         _direction = direction.normalize();
     }
 
-//    /**
-//     * Returns the starting point of the ray.
-//     *
-//     * @return ray head
-//     */
-//    public Point head() {
-//        return _head;
-//    }
-//
-//    /**
-//     * Returns the normalized direction vector of the ray.
-//     *
-//     * @return ray direction
-//     */
-//    public Vector direction() {
-//        return _direction;
-//    }
+    /**
+     * Returns the starting point of the ray.
+     *
+     * @return ray head
+     */
+    public Point head() {
+        return _head;
+    }
+
+    /**
+     * Returns the normalized direction vector of the ray.
+     *
+     * @return ray direction
+     */
+    public Vector direction() {
+        return _direction;
+    }
 
     @Override
     public String toString() {
