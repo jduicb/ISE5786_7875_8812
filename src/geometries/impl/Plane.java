@@ -7,7 +7,7 @@ import primitives.Vector;
 /**
  * Represents a plane in 3D Cartesian coordinate system.
  */
-public class Plane extends Geometry {
+public final class Plane extends Geometry {
 
     /** A point on the plane */
     private final Point _q;

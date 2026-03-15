@@ -7,7 +7,7 @@ import primitives.Vector;
 /**
  * Represents a cylinder in 3D Cartesian coordinate system.
  */
-public class Cylinder extends Tube {
+public final class Cylinder extends Tube {
 
     /** Height of the cylinder */
     private final double _height;

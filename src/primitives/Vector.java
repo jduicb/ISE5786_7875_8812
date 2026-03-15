@@ -5,7 +5,7 @@ import static primitives.Util.isZero;
 /**
  * Immutable class representing a vector in 3D Cartesian coordinates.
  */
-public class Vector extends Point {
+public final class Vector extends Point {
 
     /**
      * Constructor with three coordinates
@@ -20,6 +20,8 @@ public class Vector extends Point {
     /** Unit vector in the positive Z-axis direction. */
 
     public static final Vector AXIS_Z = new Vector(0, 0, 1);
+    public static  final Vector AXIS_X = new Vector(1, 0, 0);
+    public static  final Vector AXIS_Y = new Vector(0, 1, 0);
 
     /**
      * Constructor with Double3
@@ -40,16 +42,6 @@ public class Vector extends Point {
      */
     public Vector add(Vector other) {
         return new Vector(_xyz.add(other._xyz));
-    }
-
-    /**
-     * Vector subtraction
-     *
-     * @param other other vector
-     * @return new vector which is the difference
-     */
-    public Vector subtract(Vector other) {
-        return new Vector(_xyz.subtract(other._xyz));
     }
 
     /**
