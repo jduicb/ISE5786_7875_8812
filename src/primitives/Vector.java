@@ -109,10 +109,6 @@ public final class Vector extends Point {
         return new Vector(_xyz.divide(len));
     }
 
-    @Override
-    public String toString() {
-        return "->" + super.toString();
-    }
 
     @Override
     public boolean equals(Object obj) {
