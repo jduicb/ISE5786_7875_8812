@@ -49,10 +49,15 @@ class VectorTests {
 
    /**
     * Test method for {@link Vector#Vector(double, double, double)}.
-    * Verifies that constructing a zero vector throws an exception.
+    * Verifies that valid vectors are created successfully and that a zero vector throws.
     */
    @Test
    void testConstructor() {
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP01: valid non-zero vector construction must not throw
+      assertDoesNotThrow(() -> new Vector(1, 2, 3), ERROR_EXCEPTION);
+
       // =============== Boundary Values Tests ==================
 
       // BV01: zero vector must not be created → exception

@@ -61,6 +61,11 @@ class PointTests {
 
       // EP01: add vector to point → correct resulting point
       assertEquals(P2, P1.add(new Vector(3, 4, 0)), ERROR_ADD);
+
+      // =============== Boundary Values Tests ==================
+
+      // BV01: add vector to the origin point → correct resulting point
+      assertEquals(new Point(1, 2, 3), Point.ZERO.add(new Vector(1, 2, 3)), ERROR_ADD);
    }
 
    /**
