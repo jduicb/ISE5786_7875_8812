@@ -2,6 +2,7 @@ package geometries.impl;
 
 import primitives.Point;
 import primitives.Ray;
+import primitives.Util;
 import primitives.Vector;
 
 /**
@@ -25,6 +26,10 @@ public class Tube extends RadialGeometry {
 
     @Override
     public Vector getNormal(Point point) {
-        return null;
+        Vector dir = _axis.direction();
+        Point head = _axis.head();
+        double t = point.subtract(head).dotProduct(dir);
+        Point projection = Util.isZero(t) ? head : head.add(dir.scale(t));
+        return point.subtract(projection).normalize();
     }
 }
