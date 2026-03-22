@@ -2,6 +2,7 @@ package geometries.impl;
 
 import primitives.Point;
 import primitives.Ray;
+import primitives.Util;
 import primitives.Vector;
 
 /**
@@ -26,6 +27,24 @@ public final class Cylinder extends Tube {
 
     @Override
     public Vector getNormal(Point point) {
-        return null;
+        Vector dir  = _axis.direction();
+        Point  head = _axis.head();
+
+        // Scalar projection of (point - head) onto the axis direction.
+        // Special case: point is exactly the axis head (bottom cap center);
+        // point.subtract(head) would produce a zero vector and throw.
+        double t = point.equals(head) ? 0 : point.subtract(head).dotProduct(dir);
+
+        // Bottom cap (t = 0): includes center, interior, and rim.
+        if (Util.isZero(t))
+            return dir.scale(-1);
+
+        // Top cap (t = height): includes center, interior, and rim.
+        if (Util.isZero(t - _height))
+            return dir;
+
+        // Lateral surface: project onto axis and return outward radial normal.
+        Point projection = head.add(dir.scale(t));
+        return point.subtract(projection).normalize();
     }
 }

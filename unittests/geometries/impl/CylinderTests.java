@@ -1,0 +1,92 @@
+package geometries.impl;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+
+import primitives.Point;
+import primitives.Ray;
+import primitives.Vector;
+
+/**
+ * Unit tests for class {@link Cylinder}.
+ * The tests verify:
+ * <ul>
+ * <li>{@link Cylinder#getNormal(Point)}</li>
+ * </ul>
+ * <p>
+ * Test cylinder: radius = 1, height = 2, axis from (0,0,0) toward (0,0,1).
+ * Bottom cap lies at z = 0, normal = (0,0,-1).
+ * Top cap lies at z = 2, normal = (0,0,1).
+ * Lateral surface: x²+y² = 1, 0 &lt; z &lt; 2.
+ * </p>
+ */
+class CylinderTests {
+
+   /** Default constructor to satisfy JavaDoc generator */
+   CylinderTests() { /* to satisfy JavaDoc generator */ }
+
+   /** Axis direction: along the positive Z-axis */
+   private static final Vector AXIS_DIR      = new Vector(0, 0, 1);
+   /** Axis head: origin (0,0,0) — also the center of the bottom cap */
+   private static final Point  AXIS_HEAD     = new Point(0, 0, 0);
+   /** Radius of the test cylinder */
+   private static final double RADIUS        = 1d;
+   /** Height of the test cylinder */
+   private static final double HEIGHT        = 2d;
+
+   /** Expected outward normal of the bottom cap (opposite to axis direction) */
+   private static final Vector BOTTOM_NORMAL = new Vector(0, 0, -1);
+   /** Expected outward normal of the top cap (same as axis direction) */
+   private static final Vector TOP_NORMAL    = new Vector(0, 0, 1);
+
+   /** Delta value for accuracy when comparing double values */
+   private static final double DELTA = 1e-6;
+
+   /** Error message for wrong cylinder normal */
+   private static final String ERROR_NORMAL = "ERROR: wrong cylinder normal";
+
+   /**
+    * Test method for {@link Cylinder#getNormal(Point)}.
+    * Verifies normals on the lateral surface, the bottom cap, and the top cap,
+    * including center points and rim edges.
+    */
+   @Test
+   void testGetNormal() {
+      Cylinder cylinder = new Cylinder(RADIUS, new Ray(AXIS_HEAD, AXIS_DIR), HEIGHT);
+
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP01: point on the lateral surface (z strictly between caps, at radius from axis)
+      //   point = (1,0,1): t=1, projection=(0,0,1), normal = normalize((1,0,0)) = (1,0,0)
+      Vector n1 = cylinder.getNormal(new Point(1, 0, 1));
+      assertEquals(1d, n1.length(), DELTA, ERROR_NORMAL);
+      assertEquals(0d, n1.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
+
+      // EP02: point on the bottom cap interior (z=0, strictly inside radius)
+      //   point = (0.5, 0, 0): t=0 → bottom cap normal (0,0,-1)
+      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(0.5, 0, 0)), ERROR_NORMAL);
+
+      // EP03: point on the top cap interior (z=height, strictly inside radius)
+      //   point = (0.5, 0, 2): t=height → top cap normal (0,0,1)
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(0.5, 0, 2)), ERROR_NORMAL);
+
+      // =============== Boundary Values Tests ==================
+
+      // BV01: center of the bottom cap — equals axis head exactly
+      //   point = (0,0,0): subtraction would yield zero vector; handled as t=0 → (0,0,-1)
+      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(AXIS_HEAD), ERROR_NORMAL);
+
+      // BV02: center of the top cap — on the axis at distance height from head
+      //   point = (0,0,2): t=height → top cap normal (0,0,1)
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(0, 0, 2)), ERROR_NORMAL);
+
+      // BV03: rim of the bottom cap (corner between lateral surface and bottom cap)
+      //   point = (1,0,0): t=0, distance from axis = radius; convention → bottom cap normal
+      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(1, 0, 0)), ERROR_NORMAL);
+
+      // BV04: rim of the top cap (corner between lateral surface and top cap)
+      //   point = (1,0,2): t=height, distance from axis = radius; convention → top cap normal
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(1, 0, 2)), ERROR_NORMAL);
+   }
+}
