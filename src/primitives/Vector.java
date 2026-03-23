@@ -18,10 +18,13 @@ public final class Vector extends Point {
         this(new Double3(x, y, z));
     }
     /** Unit vector in the positive Z-axis direction. */
-
     public static final Vector AXIS_Z = new Vector(0, 0, 1);
-    public static  final Vector AXIS_X = new Vector(1, 0, 0);
-    public static  final Vector AXIS_Y = new Vector(0, 1, 0);
+
+    /** Unit vector in the positive X-axis direction. */
+    public static final Vector AXIS_X = new Vector(1, 0, 0);
+
+    /** Unit vector in the positive Y-axis direction. */
+    public static final Vector AXIS_Y = new Vector(0, 1, 0);
 
     /**
      * Constructor with Double3

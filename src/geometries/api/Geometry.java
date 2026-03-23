@@ -9,6 +9,11 @@ import primitives.Vector;
 public abstract class Geometry {
 
     /**
+     * Default constructor.
+     */
+    protected Geometry() {}
+
+    /**
      * Returns the normal vector to the geometry at a given point.
      * @param point point on the geometry
      * @return normal vector
