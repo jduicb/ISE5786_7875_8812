@@ -58,7 +58,7 @@ class RayTests {
       // ============ Equivalence Partitions Tests ==============
 
       // EP01: constructor with a non-unit direction → stored direction is unit length
-      Ray ray = new Ray(new Point(0, 0, 0), new Vector(0, 3, 4));
+      Ray ray = new Ray(new Point(2, 3, 4), new Vector(0, 3, 4));
       assertEquals(1d, ray.direction().length(), DELTA, ERROR_DIRECTION);
 
       // =============== Boundary Values Tests ==================
