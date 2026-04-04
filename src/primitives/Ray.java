@@ -1,5 +1,6 @@
 package primitives;
 
+import static primitives.Util.isZero;
 import java.util.Objects;
 
 /**
@@ -57,16 +58,18 @@ public final class Ray {
     }
 
     /**
-     * Returns the point on the ray at scalar parameter {@code t}.
-     * The point is computed as: head + t * direction.
-     * Supports positive, negative, and zero values of {@code t}.
-     * Returns the ray head if any arithmetic exception occurs.
+     * Returns the point head + t·direction on the ray.
+     * Works for any real t; returns the head if t is zero or on arithmetic error.
      *
-     * @param t the scalar parameter along the ray
-     * @return the point at parameter t along the ray
+     * @param t distance parameter along the ray
+     * @return the point at parameter t
      */
     public Point getPoint(double t) {
-        return null;
+        try {
+            return isZero(t) ? _head : _head.add(_direction.scale(t));
+        } catch (Exception e) {
+            return _head;
+        }
     }
 
     @Override

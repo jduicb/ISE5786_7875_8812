@@ -27,26 +27,23 @@ public final class Cylinder extends Tube {
 
     @Override
     public Vector getNormal(Point point) {
-        Vector dir  = _axis.direction();
-        Point  head = _axis.head();
-
         // Scalar projection of (point - head) onto the axis direction.
         // Special case: point is exactly the axis head (bottom cap center);
         // point.subtract(head) would produce a zero vector and throw.
-        double t = point.equals(head) ? 0 : point.subtract(head).dotProduct(dir);
+        double t = point.equals(_axis.head()) ? 0
+                : point.subtract(_axis.head()).dotProduct(_axis.direction());
 
         // Convention: rim points belong to the cap, so return cap normal.
 
         // Bottom cap (t = 0): includes center, interior, and rim.
         if (Util.isZero(t))
-            return dir.scale(-1);
+            return _axis.direction().scale(-1);
 
         // Top cap (t = height): includes center, interior, and rim.
         if (Util.isZero(t - _height))
-            return dir;
+            return _axis.direction();
 
         // Lateral surface: project onto axis and return outward radial normal.
-        Point projection = head.add(dir.scale(t));
-        return point.subtract(projection).normalize();
+        return point.subtract(_axis.getPoint(t)).normalize();
     }
 }

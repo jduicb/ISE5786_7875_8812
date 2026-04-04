@@ -3,9 +3,8 @@ package geometries.impl;
 import java.util.List;
 import primitives.Point;
 import primitives.Ray;
-import primitives.Util;
 import primitives.Vector;
-
+import primitives.Util;
 /**
  * Represents a tube in 3D Cartesian coordinate system.
  */
@@ -27,10 +26,8 @@ public class Tube extends RadialGeometry {
 
     @Override
     public Vector getNormal(Point point) {
-        Vector dir = _axis.direction();
-        Point head = _axis.head();
-        double t = point.subtract(head).dotProduct(dir);
-        Point projection = Util.isZero(t) ? head : head.add(dir.scale(t));
+        double t = point.subtract(_axis.head()).dotProduct(_axis.direction());
+        Point projection = _axis.getPoint(t);
         return point.subtract(projection).normalize();
     }
 

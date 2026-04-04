@@ -1,5 +1,7 @@
 package geometries.impl;
 
+import static primitives.Util.alignZero;
+import static primitives.Util.isZero;
 import java.util.List;
 import primitives.Point;
 import primitives.Ray;
@@ -30,13 +32,35 @@ public class Sphere extends RadialGeometry {
     }
 
     /**
-     * Finds all intersection points between this sphere and a given ray.
+     * Returns the intersection points of the ray with the sphere.
+     * Tangent hits are excluded. Results are sorted closer-first when two points exist.
      *
      * @param ray the ray to intersect with
-     * @return list of intersection points, or {@code null} if there are none
+     * @return list with one or two intersection points, or null if the ray misses
      */
     @Override
     public List<Point> findIntersections(Ray ray) {
-        return null;
+        Vector u;
+        try {
+            u = _center.subtract(ray.head());
+        } catch (IllegalArgumentException e) {
+            // ray starts exactly at center — one intersection at t = radius
+            return List.of(ray.getPoint(_radius));
+        }
+
+        double tm = alignZero(u.dotProduct(ray.direction()));
+        double d2 = alignZero(u.lengthSquared() - tm * tm);
+        double th2 = alignZero(_radiusSquared - d2);
+
+        if (th2 <= 0) return null; // miss or tangent (excluded)
+
+        double th = Math.sqrt(th2);
+        double t2 = alignZero(tm + th);
+        if (t2 <= 0) return null; // both intersections behind ray
+
+        double t1 = alignZero(tm - th);
+        return t1 <= 0
+                ? List.of(ray.getPoint(t2))
+                : List.of(ray.getPoint(t1), ray.getPoint(t2));
     }
 }

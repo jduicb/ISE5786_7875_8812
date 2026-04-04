@@ -1,5 +1,7 @@
 package geometries.impl;
 
+import static primitives.Util.alignZero;
+import static primitives.Util.isZero;
 import java.util.List;
 import geometries.api.Geometry;
 import primitives.Point;
@@ -48,13 +50,26 @@ public final class Plane extends Geometry {
     }
 
     /**
-     * Finds all intersection points between this plane and a given ray.
+     * Returns the single point where the ray hits the plane, or null if the ray
+     * is parallel to the plane or the intersection is behind the ray origin.
      *
      * @param ray the ray to intersect with
-     * @return list of intersection points, or {@code null} if there are none
+     * @return a one-element list with the intersection point, or null
      */
     @Override
     public List<Point> findIntersections(Ray ray) {
-        return null;
+        double nv = _normal.dotProduct(ray.direction());
+        if (isZero(nv)) return null; // ray parallel to plane
+
+        // check ray origin is not the reference point to avoid zero vector
+        Vector qMinusHead;
+        try {
+            qMinusHead = _q.subtract(ray.head());
+        } catch (IllegalArgumentException e) {
+            return null; // ray starts exactly at _q → t = 0
+        }
+
+        double t = alignZero(_normal.dotProduct(qMinusHead) / nv);
+        return t <= 0 ? null : List.of(ray.getPoint(t));
     }
 }

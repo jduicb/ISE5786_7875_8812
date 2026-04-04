@@ -40,13 +40,22 @@ public class Geometries extends Intersectable {
     }
 
     /**
-     * Finds all intersection points between any geometry in this collection and a given ray.
+     * Collects all intersection points of the ray with every geometry in the collection.
+     * The accumulator list is created only when the first hit is found.
      *
      * @param ray the ray to intersect with
-     * @return list of all intersection points, or {@code null} if there are none
+     * @return list of all intersection points from all geometries, or null if none
      */
     @Override
     public List<Point> findIntersections(Ray ray) {
-        return null;
+        List<Point> result = null;
+        for (Intersectable geometry : geometries) {
+            List<Point> hits = geometry.findIntersections(ray);
+            if (hits != null) {
+                if (result == null) result = new ArrayList<>(hits);
+                else result.addAll(hits);
+            }
+        }
+        return result;
     }
 }
