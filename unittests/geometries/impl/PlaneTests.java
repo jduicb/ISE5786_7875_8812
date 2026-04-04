@@ -30,8 +30,6 @@ class PlaneTests {
    private static final Point POINT_Y = new Point(0, 1, 0);
    /** Point on Z-axis: (0,0,1) */
    private static final Point POINT_Z = new Point(0, 0, 1);
-   /** Origin: (0,0,0) — used to form collinear triple with x-axis points */
-   private static final Point ORIGIN = new Point(0, 0, 0);
    /** A second x-axis point: (2,0,0) — used for collinear test */
    private static final Point POINT_2X = new Point(2, 0, 0);
    /** A point on the plane x+y+z=1 that is NOT the reference point (1,0,0) */
@@ -80,7 +78,7 @@ class PlaneTests {
 
       // BV05: all three points are collinear → exception
       assertThrows(IllegalArgumentException.class,
-                   () -> new Plane(ORIGIN, POINT_X, POINT_2X), ERROR_CONSTRUCT);
+                   () -> new Plane(POINT_X, POINT_2X, new Point(3, 0, 0)), ERROR_CONSTRUCT);
    }
 
    /**

@@ -29,7 +29,7 @@ class CylinderTests {
    /** Axis direction: along the positive Z-axis */
    private static final Vector AXIS_DIR      = new Vector(0, 0, 1);
    /** Axis head: origin (0,0,0) — also the center of the bottom cap */
-   private static final Point  AXIS_HEAD     = new Point(0, 0, 0);
+   private static final Point  AXIS_HEAD     = new Point(1, 2, 0);
    /** Radius of the test cylinder */
    private static final double RADIUS        = 1d;
    /** Height of the test cylinder */
@@ -59,17 +59,17 @@ class CylinderTests {
 
       // EP01: point on the lateral surface (z strictly between caps, at radius from axis)
       //   point = (1,0,1): t=1, projection=(0,0,1), normal = normalize((1,0,0)) = (1,0,0)
-      Vector n1 = cylinder.getNormal(new Point(1, 0, 1));
+      Vector n1 = cylinder.getNormal(new Point(2, 2, 1));
       assertEquals(1d, n1.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n1.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
 
       // EP02: point on the bottom cap interior (z=0, strictly inside radius)
       //   point = (0.5, 0, 0): t=0 → bottom cap normal (0,0,-1)
-      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(0.5, 0, 0)), ERROR_NORMAL);
+      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(1.5, 2, 0)), ERROR_NORMAL);
 
       // EP03: point on the top cap interior (z=height, strictly inside radius)
       //   point = (0.5, 0, 2): t=height → top cap normal (0,0,1)
-      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(0.5, 0, 2)), ERROR_NORMAL);
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(1.5, 2, 2)), ERROR_NORMAL);
 
       // =============== Boundary Values Tests ==================
 
@@ -79,15 +79,15 @@ class CylinderTests {
 
       // BV02: center of the top cap — on the axis at distance height from head
       //   point = (0,0,2): t=height → top cap normal (0,0,1)
-      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(0, 0, 2)), ERROR_NORMAL);
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(1, 2, 2)), ERROR_NORMAL);
 
       // BV03: rim of the bottom cap (corner between lateral surface and bottom cap)
       // Convention: rim points are treated as cap points, so expect cap normal.
       //   point = (1,0,0): t=0, distance from axis = radius; convention → bottom cap normal
-      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(1, 0, 0)), ERROR_NORMAL);
+      assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(2, 2, 0)), ERROR_NORMAL);
 
       // BV04: rim of the top cap (corner between lateral surface and top cap)
       //   point = (1,0,2): t=height, distance from axis = radius; convention → top cap normal
-      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(1, 0, 2)), ERROR_NORMAL);
+      assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(2, 2, 2)), ERROR_NORMAL);
    }
 }

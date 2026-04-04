@@ -19,11 +19,11 @@ class SphereTests {
    SphereTests() { /* to satisfy JavaDoc generator */ }
 
    /** Center of the test sphere (getNormal tests) */
-   private static final Point CENTER = new Point(0, 0, 0);
+      private static final Point CENTER = new Point(0, 0, 1);
    /** Radius of the test sphere (getNormal tests) */
    private static final double RADIUS = 5d;
-   /** A point on the sphere surface: (3,4,0), distance from origin = 5 */
-   private static final Point SURFACE_POINT = new Point(3, 4, 0);
+      /** A point on the sphere surface: (3,4,1), distance from center = 5 */
+      private static final Point SURFACE_POINT = new Point(3, 4, 1);
 
    /** Center of the sphere used in intersection tests */
    private static final Point SPHERE_CENTER = new Point(2, 0, 0);

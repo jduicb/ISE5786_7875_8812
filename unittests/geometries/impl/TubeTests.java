@@ -28,7 +28,7 @@ class TubeTests {
    /** Axis direction of the test tube: along the positive Z-axis */
    private static final Vector AXIS_DIR  = new Vector(0, 0, 1);
    /** Axis head of the test tube: origin (0,0,0) */
-   private static final Point  AXIS_HEAD = new Point(0, 0, 0);
+   private static final Point  AXIS_HEAD = new Point(1, 2, 3);
    /** Radius of the test tube */
    private static final double RADIUS    = 5d;
 
@@ -51,7 +51,7 @@ class TubeTests {
       // EP01: point on the tube surface in front of (same side as) the axis ray
       //   point = (3,4,2): t = (3,4,2)·(0,0,1) = 2 > 0
       //   projection = (0,0,2), normal direction = (3,4,0)/5
-      Vector n1 = tube.getNormal(new Point(3, 4, 2));
+      Vector n1 = tube.getNormal(new Point(4, 6, 5));
       assertEquals(1d, n1.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n1.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
 
@@ -60,7 +60,7 @@ class TubeTests {
       // EP02: point on the tube surface behind the axis ray (negative projection)
       //   point = (3,4,-2): t = (3,4,-2)·(0,0,1) = -2 < 0
       //   projection = (0,0,-2), normal direction = (3,4,0)/5
-      Vector n2 = tube.getNormal(new Point(3, 4, -2));
+      Vector n2 = tube.getNormal(new Point(4, 6, 1));
       assertEquals(1d, n2.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n2.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
 
@@ -69,7 +69,7 @@ class TubeTests {
       // BV01: point on the tube surface level with the axis head (t = 0)
       //   point = (3,4,0): t = (3,4,0)·(0,0,1) = 0  → projection = head = (0,0,0)
       //   normal direction = (3,4,0)/5
-      Vector n3 = tube.getNormal(new Point(3, 4, 0));
+      Vector n3 = tube.getNormal(new Point(4, 6, 3));
       assertEquals(1d, n3.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n3.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
    }
