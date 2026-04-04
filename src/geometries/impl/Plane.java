@@ -1,7 +1,9 @@
 package geometries.impl;
 
+import java.util.List;
 import geometries.api.Geometry;
 import primitives.Point;
+import primitives.Ray;
 import primitives.Vector;
 
 /**
@@ -43,5 +45,16 @@ public final class Plane extends Geometry {
     @Override
     public Vector getNormal(Point point) {
         return _normal;
+    }
+
+    /**
+     * Finds all intersection points between this plane and a given ray.
+     *
+     * @param ray the ray to intersect with
+     * @return list of intersection points, or {@code null} if there are none
+     */
+    @Override
+    public List<Point> findIntersections(Ray ray) {
+        return null;
     }
 }

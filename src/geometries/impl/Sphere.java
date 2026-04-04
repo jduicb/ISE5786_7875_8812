@@ -1,6 +1,8 @@
 package geometries.impl;
 
+import java.util.List;
 import primitives.Point;
+import primitives.Ray;
 import primitives.Vector;
 
 /**
@@ -25,5 +27,16 @@ public class Sphere extends RadialGeometry {
     @Override
     public Vector getNormal(Point point) {
         return point.subtract(_center).normalize();
+    }
+
+    /**
+     * Finds all intersection points between this sphere and a given ray.
+     *
+     * @param ray the ray to intersect with
+     * @return list of intersection points, or {@code null} if there are none
+     */
+    @Override
+    public List<Point> findIntersections(Ray ray) {
+        return null;
     }
 }

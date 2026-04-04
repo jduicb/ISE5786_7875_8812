@@ -23,6 +23,31 @@ class RayTests {
    private static final String ERROR_DIRECTION = "ERROR: wrong ray direction length";
 
    /**
+    * Test method for {@link Ray#getPoint(double)}.
+    * Verifies point computation for t positive, negative, and zero.
+    */
+   @Test
+   void testGetPoint() {
+      Ray ray = new Ray(new Point(1, 2, 3), new Vector(0, 0, 1));
+
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP1: t > 0 — point forward along ray
+      assertEquals(new Point(1, 2, 4), ray.getPoint(1),
+                   "ERROR: getPoint(t>0) returned wrong point");
+
+      // EP2: t < 0 — point behind ray origin
+      assertEquals(new Point(1, 2, 2), ray.getPoint(-1),
+                   "ERROR: getPoint(t<0) returned wrong point");
+
+      // =============== Boundary Values Tests ==================
+
+      // BV1: t = 0 — must return ray head
+      assertEquals(new Point(1, 2, 3), ray.getPoint(0),
+                   "ERROR: getPoint(0) must return ray head");
+   }
+
+   /**
     * Test method for {@link Ray#Ray(Point, Vector)}.
     * Verifies that the constructor normalizes the direction vector.
     */

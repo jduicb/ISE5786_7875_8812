@@ -2,9 +2,11 @@ package geometries.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import primitives.Point;
+import primitives.Ray;
 import primitives.Vector;
 
 /**
@@ -14,6 +16,7 @@ import primitives.Vector;
  * <li>{@link Plane#Plane(Point, Point, Point)}</li>
  * <li>{@link Plane#Plane(Point, Vector)}</li>
  * <li>{@link Plane#getNormal(Point)}</li>
+ * <li>{@link Plane#findIntersections(Ray)}</li>
  * </ul>
  */
 class PlaneTests {
@@ -41,6 +44,10 @@ class PlaneTests {
    private static final String ERROR_CONSTRUCT = "ERROR: wrong plane construction";
    /** Error message for wrong normal */
    private static final String ERROR_NORMAL    = "ERROR: wrong plane normal";
+   /** Error message for wrong number of intersections */
+   private static final String ERROR_COUNT     = "ERROR: wrong number of intersection points";
+   /** Error message for wrong intersection point */
+   private static final String ERROR_POINT     = "ERROR: wrong intersection point";
 
    /**
     * Test method for {@link Plane#Plane(Point, Point, Point)}.
@@ -114,5 +121,62 @@ class PlaneTests {
       assertEquals(1d, n2.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n2.dotProduct(edge1), DELTA, ERROR_NORMAL);
       assertEquals(0d, n2.dotProduct(edge2), DELTA, ERROR_NORMAL);
+   }
+
+   /**
+    * Tests {@link Plane#findIntersections(Ray)} with the plane x=1 (Q=(1,0,0), n=(1,0,0)).
+    * Nine cases: two equivalence partitions and seven boundary values.
+    */
+   @Test
+   void testFindIntersections() {
+      // Plane x = 1  (Q = (1,0,0), n = (1,0,0))
+      Plane plane = new Plane(new Point(1, 0, 0), new Vector(1, 0, 0));
+      List<Point> result;
+
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP01: general-angle ray intersects the plane — 1 intersection
+      // head(0,0,1), dir=(1,1,0)/√2 → hits at (1,1,1)
+      result = plane.findIntersections(
+            new Ray(new Point(0, 0, 1), new Vector(1, 1, 0)));
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(1, 1, 1), result.get(0), ERROR_POINT);
+
+      // EP02: general-angle ray, plane is behind the origin (t ≤ 0) — 0 intersections
+      // head(2,0,1), dir=(1,1,0)/√2 → t = -√2 < 0
+      assertNull(plane.findIntersections(
+            new Ray(new Point(2, 0, 1), new Vector(1, 1, 0))), ERROR_COUNT);
+
+      // =============== Boundary Values Tests ==================
+
+      // BV11: ray parallel to plane, origin lies IN the plane — 0 intersections
+      assertNull(plane.findIntersections(
+            new Ray(new Point(1, 2, 3), new Vector(0, 1, 0))), ERROR_COUNT);
+
+      // BV12: ray parallel to plane, origin NOT in the plane — 0 intersections
+      assertNull(plane.findIntersections(
+            new Ray(new Point(2, 2, 2), new Vector(0, 1, 0))), ERROR_COUNT);
+
+      // BV21: ray orthogonal to plane, origin before the plane — 1 intersection
+      result = plane.findIntersections(
+            new Ray(new Point(-1, 1, 1), new Vector(1, 0, 0)));
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(1, 1, 1), result.get(0), ERROR_POINT);
+
+      // BV22: ray orthogonal to plane, origin ON the plane (t = 0 excluded) — 0 intersections
+      assertNull(plane.findIntersections(
+            new Ray(new Point(1, 1, 1), new Vector(1, 0, 0))), ERROR_COUNT);
+
+      // BV23: ray orthogonal to plane, origin after the plane — 0 intersections
+      assertNull(plane.findIntersections(
+            new Ray(new Point(2, 1, 1), new Vector(1, 0, 0))), ERROR_COUNT);
+
+      // BV31: origin ON the plane, ray neither parallel nor orthogonal — 0 intersections (t = 0)
+      assertNull(plane.findIntersections(
+            new Ray(new Point(1, 1, 1), new Vector(1, 1, 0))), ERROR_COUNT);
+
+      // BV41: origin exactly at reference point Q = (1,0,0) — 0 intersections (t = 0)
+      assertNull(plane.findIntersections(
+            new Ray(new Point(1, 0, 0), new Vector(1, 1, 0))), ERROR_COUNT);
    }
 }

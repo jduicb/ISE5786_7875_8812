@@ -6,6 +6,7 @@ import java.util.List;
 
 import geometries.api.Geometry;
 import primitives.*;
+import primitives.Ray;
 
 /**
  * Represents a convex polygon in a 3D Cartesian coordinate system.
@@ -76,4 +77,15 @@ public class Polygon extends Geometry {
 
     @Override
     public Vector getNormal(Point point) { return _plane.getNormal(point); }
+
+    /**
+     * Finds all intersection points between this polygon and a given ray.
+     *
+     * @param ray the ray to intersect with
+     * @return list of intersection points, or {@code null} if there are none
+     */
+    @Override
+    public List<Point> findIntersections(Ray ray) {
+        return null;
+    }
 }

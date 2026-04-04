@@ -6,7 +6,7 @@ import primitives.Vector;
 /**
  * Abstract base class for all geometric shapes.
  */
-public abstract class Geometry {
+public abstract class Geometry extends Intersectable {
 
     /**
      * Default constructor.

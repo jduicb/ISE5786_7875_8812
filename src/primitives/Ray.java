@@ -56,6 +56,19 @@ public final class Ray {
         return _head.equals(other._head) && _direction.equals(other._direction);
     }
 
+    /**
+     * Returns the point on the ray at scalar parameter {@code t}.
+     * The point is computed as: head + t * direction.
+     * Supports positive, negative, and zero values of {@code t}.
+     * Returns the ray head if any arithmetic exception occurs.
+     *
+     * @param t the scalar parameter along the ray
+     * @return the point at parameter t along the ray
+     */
+    public Point getPoint(double t) {
+        return null;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(_head, _direction);

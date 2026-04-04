@@ -1,5 +1,6 @@
 package geometries.impl;
 
+import java.util.List;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Util;
@@ -31,5 +32,16 @@ public class Tube extends RadialGeometry {
         double t = point.subtract(head).dotProduct(dir);
         Point projection = Util.isZero(t) ? head : head.add(dir.scale(t));
         return point.subtract(projection).normalize();
+    }
+
+    /**
+     * Finds all intersection points between this tube and a given ray.
+     *
+     * @param ray the ray to intersect with
+     * @return list of intersection points, or {@code null} if there are none
+     */
+    @Override
+    public List<Point> findIntersections(Ray ray) {
+        return null;
     }
 }
