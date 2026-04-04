@@ -67,9 +67,7 @@ public class Polygon extends Geometry {
             // Test that the point is in the same plane as calculated originally
             if (!isZero(vertices[i].subtract(vertices[0]).dotProduct(n)))
                 throw new IllegalArgumentException("All vertices of a polygon must lay in the same plane");
-            // Check that every pair of consecutive edges keeps the same orientation
-            // relative to the plane normal. A sign change means the vertices are not
-            // ordered correctly or the polygon is concave.
+            // Same sign against the normal for every edge pair => ordered, convex polygon.
             edge1 = edge2;
             edge2 = vertices[i].subtract(vertices[i - 1]);
             if (positive != (edge1.crossProduct(edge2).dotProduct(n) > 0))

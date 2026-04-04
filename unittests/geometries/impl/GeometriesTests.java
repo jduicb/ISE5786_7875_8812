@@ -63,8 +63,7 @@ class GeometriesTests {
       assertEquals(1, result.size(), ERROR_COUNT);
 
       // BV03: all geometries intersect
-      // Note: the composite collects intersections from each geometry separately.
-      // If two geometries are hit at the same coordinates, both hits are counted.
+      // Intersections are collected per geometry; same coordinates may be counted twice.
       // head(1,1.5,3) dir(0,0,-1):
       //   Sphere: dist from (1,1.5) to center (1,1,0) → 2 pts.
       //   Plane z=0: t=3 → (1,1.5,0) inside triangle → 1 pt.

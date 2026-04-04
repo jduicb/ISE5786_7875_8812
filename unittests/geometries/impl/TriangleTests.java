@@ -74,8 +74,7 @@ class TriangleTests {
       List<Point> result;
 
       // ============ Plane-inheritance tests (9 cases) ==============
-      // These cases verify that Triangle.findIntersections first behaves like the
-      // supporting plane intersection, and only then applies the inside/outside test.
+      // Triangle intersection is two-phase: plane hit first, inside/outside check second.
 
       // EP01: general-angle ray hits the plane at a point inside the triangle — 1 intersection
       // Ray head(1,0.5,1) dir(-1,0,-1)/√2 → hits z=0 at (0,0.5,0) which is inside T

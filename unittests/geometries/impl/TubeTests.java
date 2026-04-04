@@ -55,8 +55,7 @@ class TubeTests {
       assertEquals(1d, n1.length(), DELTA, ERROR_NORMAL);
       assertEquals(0d, n1.dotProduct(AXIS_DIR), DELTA, ERROR_NORMAL);
 
-      // A tube is infinite in both directions along its axis, so points whose
-      // projection on the axis is negative are still valid surface points.
+      // Tube is infinite along its axis, so negative projection is still valid.
 
       // EP02: point on the tube surface behind the axis ray (negative projection)
       //   point = (3,4,-2): t = (3,4,-2)·(0,0,1) = -2 < 0
