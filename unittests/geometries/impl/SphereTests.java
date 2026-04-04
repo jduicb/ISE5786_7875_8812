@@ -19,14 +19,14 @@ class SphereTests {
    SphereTests() { /* to satisfy JavaDoc generator */ }
 
    /** Center of the test sphere (getNormal tests) */
-   private static final Point  CENTER       = new Point(0, 0, 0);
+   private static final Point CENTER = new Point(0, 0, 0);
    /** Radius of the test sphere (getNormal tests) */
-   private static final double RADIUS       = 5d;
+   private static final double RADIUS = 5d;
    /** A point on the sphere surface: (3,4,0), distance from origin = 5 */
-   private static final Point  SURFACE_POINT = new Point(3, 4, 0);
+   private static final Point SURFACE_POINT = new Point(3, 4, 0);
 
    /** Center of the sphere used in intersection tests */
-   private static final Point  SPHERE_CENTER = new Point(2, 0, 0);
+   private static final Point SPHERE_CENTER = new Point(2, 0, 0);
    /** Radius of the sphere used in intersection tests */
    private static final double SPHERE_RADIUS = 1d;
 
@@ -34,11 +34,11 @@ class SphereTests {
    private static final double DELTA = 1e-6;
 
    /** Error message for wrong normal */
-   private static final String ERROR_NORMAL  = "ERROR: wrong sphere normal";
+   private static final String ERROR_NORMAL = "ERROR: wrong sphere normal";
    /** Error message for wrong number of intersections */
-   private static final String ERROR_COUNT   = "ERROR: wrong number of intersection points";
+   private static final String ERROR_COUNT = "ERROR: wrong number of intersection points";
    /** Error message for wrong intersection point value or order */
-   private static final String ERROR_POINTS  = "ERROR: wrong intersection point(s)";
+   private static final String ERROR_POINTS = "ERROR: wrong intersection point(s)";
 
    /**
     * Test method for {@link Sphere#getNormal(Point)}.

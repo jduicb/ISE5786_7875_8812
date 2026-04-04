@@ -25,15 +25,15 @@ class PlaneTests {
    PlaneTests() { /* to satisfy JavaDoc generator */ }
 
    /** Point on X-axis: (1,0,0) — used as first construction point and reference point _q */
-   private static final Point POINT_X        = new Point(1, 0, 0);
+   private static final Point POINT_X = new Point(1, 0, 0);
    /** Point on Y-axis: (0,1,0) */
-   private static final Point POINT_Y        = new Point(0, 1, 0);
+   private static final Point POINT_Y = new Point(0, 1, 0);
    /** Point on Z-axis: (0,0,1) */
-   private static final Point POINT_Z        = new Point(0, 0, 1);
+   private static final Point POINT_Z = new Point(0, 0, 1);
    /** Origin: (0,0,0) — used to form collinear triple with x-axis points */
-   private static final Point ORIGIN         = new Point(0, 0, 0);
+   private static final Point ORIGIN = new Point(0, 0, 0);
    /** A second x-axis point: (2,0,0) — used for collinear test */
-   private static final Point POINT_2X       = new Point(2, 0, 0);
+   private static final Point POINT_2X = new Point(2, 0, 0);
    /** A point on the plane x+y+z=1 that is NOT the reference point (1,0,0) */
    private static final Point POINT_ON_PLANE = new Point(0, 0.5, 0.5);
 
@@ -43,11 +43,11 @@ class PlaneTests {
    /** Error message for wrong plane construction */
    private static final String ERROR_CONSTRUCT = "ERROR: wrong plane construction";
    /** Error message for wrong normal */
-   private static final String ERROR_NORMAL    = "ERROR: wrong plane normal";
+   private static final String ERROR_NORMAL = "ERROR: wrong plane normal";
    /** Error message for wrong number of intersections */
-   private static final String ERROR_COUNT     = "ERROR: wrong number of intersection points";
+   private static final String ERROR_COUNT = "ERROR: wrong number of intersection points";
    /** Error message for wrong intersection point */
-   private static final String ERROR_POINT     = "ERROR: wrong intersection point";
+   private static final String ERROR_POINT= "ERROR: wrong intersection point";
 
    /**
     * Test method for {@link Plane#Plane(Point, Point, Point)}.

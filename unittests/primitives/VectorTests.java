@@ -25,17 +25,17 @@ class VectorTests {
    VectorTests() { /* to satisfy JavaDoc generator */ }
 
    /** General test vector (1,2,3) */
-   private static final Vector V1      = new Vector(1, 2, 3);
+   private static final Vector V1 = new Vector(1, 2, 3);
    /** General test vector (2,3,4) */
-   private static final Vector V2      = new Vector(2, 3, 4);
+   private static final Vector V2 = new Vector(2, 3, 4);
    /** Opposite of V1: (-1,-2,-3) */
-   private static final Vector V1_NEG  = new Vector(-1, -2, -3);
+   private static final Vector V1_NEG = new Vector(-1, -2, -3);
    /** Pythagorean-triple vector (3,4,0): length = 5 */
-   private static final Vector V_345   = new Vector(3, 4, 0);
+   private static final Vector V_345 = new Vector(3, 4, 0);
    /** Unit X-axis vector */
-   private static final Vector V_X     = new Vector(1, 0, 0);
+   private static final Vector V_X = new Vector(1, 0, 0);
    /** Unit Y-axis vector */
-   private static final Vector V_Y     = new Vector(0, 1, 0);
+   private static final Vector V_Y = new Vector(0, 1, 0);
 
    /** Delta value for accuracy when comparing double values */
    private static final double DELTA = 1e-6;
