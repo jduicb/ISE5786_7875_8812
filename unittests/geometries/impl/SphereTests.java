@@ -70,6 +70,9 @@ class SphereTests {
       Sphere sphere = new Sphere(SPHERE_CENTER, SPHERE_RADIUS);
       List<Point> result;
 
+            // The cases are grouped by ray position relative to the sphere:
+            // outside, entering, inside, center-line cases, tangent cases, and orthogonal cases.
+
       // ============ Equivalence Partitions Tests ==============
 
       // EP01: ray completely outside sphere — 0 intersections
@@ -134,6 +137,8 @@ class SphereTests {
       // BV26: ray through center, starts after sphere — 0 intersections
       assertNull(sphere.findIntersections(
             new Ray(new Point(4, 0, 0), new Vector(1, 0, 0))), ERROR_COUNT);
+
+      // Tangent cases are expected to return no intersections in this implementation.
 
       // BV31: tangent ray, starts before tangent point — 0 intersections (tangent excluded)
       assertNull(sphere.findIntersections(

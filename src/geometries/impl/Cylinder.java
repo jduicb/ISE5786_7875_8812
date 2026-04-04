@@ -35,6 +35,9 @@ public final class Cylinder extends Tube {
         // point.subtract(head) would produce a zero vector and throw.
         double t = point.equals(head) ? 0 : point.subtract(head).dotProduct(dir);
 
+        // By convention, points on the rim are treated as part of the cap,
+        // so the cap normal is returned rather than the lateral normal.
+
         // Bottom cap (t = 0): includes center, interior, and rim.
         if (Util.isZero(t))
             return dir.scale(-1);

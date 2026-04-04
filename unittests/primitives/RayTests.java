@@ -30,6 +30,9 @@ class RayTests {
    void testGetPoint() {
       Ray ray = new Ray(new Point(1, 2, 3), new Vector(0, 0, 1));
 
+      // getPoint(t) is a geometric helper that computes p0 + t * dir for any real t.
+      // It does not enforce the "forward ray only" rule; intersection logic handles that elsewhere.
+
       // ============ Equivalence Partitions Tests ==============
 
       // EP1: t > 0 — point forward along ray

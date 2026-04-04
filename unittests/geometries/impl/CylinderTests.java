@@ -82,6 +82,8 @@ class CylinderTests {
       assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(0, 0, 2)), ERROR_NORMAL);
 
       // BV03: rim of the bottom cap (corner between lateral surface and bottom cap)
+      // Rim points are treated according to the implementation convention as cap points,
+      // therefore the expected normal is the cap normal.
       //   point = (1,0,0): t=0, distance from axis = radius; convention → bottom cap normal
       assertEquals(BOTTOM_NORMAL, cylinder.getNormal(new Point(1, 0, 0)), ERROR_NORMAL);
 

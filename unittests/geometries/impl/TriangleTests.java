@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
-import primitives.Vector;
 
 /**
  * Unit tests for class {@link Triangle}.
@@ -75,7 +74,8 @@ class TriangleTests {
       List<Point> result;
 
       // ============ Plane-inheritance tests (9 cases) ==============
-      // These verify that the underlying plane logic works within Triangle.findIntersections.
+      // These cases verify that Triangle.findIntersections first behaves like the
+      // supporting plane intersection, and only then applies the inside/outside test.
 
       // EP01: general-angle ray hits the plane at a point inside the triangle — 1 intersection
       // Ray head(1,0.5,1) dir(-1,0,-1)/√2 → hits z=0 at (0,0.5,0) which is inside T
