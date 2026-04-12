@@ -117,4 +117,44 @@ class PolygonTests {
          assertEquals(0d, result.dotProduct(edge), DELTA, "Polygon normal is not orthogonal to an edge");
       }
    }
+   /**
+    * Test method for {@link Polygon#findIntersections(primitives.Ray)}.
+    */
+   @Test
+   void testFindIntersections() {
+      Polygon poly = new Polygon(
+              new Point(0, 0, 1),
+              new Point(2, 0, 1),
+              new Point(2, 2, 1),
+              new Point(0, 2, 1)
+      );
+
+      // ============ Equivalence Partitions Tests ==============
+      // EP01: Ray intersects strictly inside the polygon
+      Ray rayInside = new Ray(new Point(1, 1, 0), new Vector(0, 0, 1));
+      List<Point> resultInside = poly.findIntersections(rayInside);
+      assertEquals(1, resultInside.size(), "Wrong number of points");
+      assertEquals(List.of(new Point(1, 1, 1)), resultInside, "Ray crosses inside polygon");
+
+      // EP02: Ray misses the polygon (against an edge)
+      Ray rayOutsideEdge = new Ray(new Point(3, 1, 0), new Vector(0, 0, 1));
+      assertNull(poly.findIntersections(rayOutsideEdge), "Ray crosses outside against edge");
+
+      // EP03: Ray misses the polygon (against a vertex)
+      Ray rayOutsideVertex = new Ray(new Point(3, 3, 0), new Vector(0, 0, 1));
+      assertNull(poly.findIntersections(rayOutsideVertex), "Ray crosses outside against vertex");
+
+      // =============== Boundary Values Tests ==================
+      // BV01: Ray intersects exactly on an edge
+      Ray rayOnEdge = new Ray(new Point(2, 1, 0), new Vector(0, 0, 1));
+      assertNull(poly.findIntersections(rayOnEdge), "Ray crosses exactly on edge");
+
+      // BV02: Ray intersects exactly on a vertex
+      Ray rayOnVertex = new Ray(new Point(2, 2, 0), new Vector(0, 0, 1));
+      assertNull(poly.findIntersections(rayOnVertex), "Ray crosses exactly on vertex");
+
+      // BV03: Ray intersects on the continuous line of an edge, but outside the polygon
+      Ray rayOnEdgeContinuation = new Ray(new Point(2, 3, 0), new Vector(0, 0, 1));
+      assertNull(poly.findIntersections(rayOnEdgeContinuation), "Ray crosses on edge continuation");
+   }
 }

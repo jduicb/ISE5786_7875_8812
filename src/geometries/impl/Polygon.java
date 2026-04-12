@@ -86,6 +86,58 @@ public class Polygon extends Geometry {
      */
     @Override
     public List<Point> findIntersections(Ray ray) {
-        return null;
-    }
-}
+        // 1. Check if the ray intersects the plane the polygon sits on.
+        List<Point> planeIntersections = _plane.findIntersections(ray);
+        if (planeIntersections == null) {
+            return null; // Ray misses the plane entirely
+        }
+
+        // 2. The ray hit the plane. Now check if the point is inside the polygon.
+        Point p0 = ray.head();
+        Vector v = ray.direction();
+        int size = _vertices.size();
+
+        // Calculate the first edge's vectors
+        Vector v1 = _vertices.get(size - 1).subtract(p0);
+        Vector v2 = _vertices.get(0).subtract(p0);
+        double sign;
+
+        try {
+            Vector n = v1.crossProduct(v2);
+            sign = Util.alignZero(v.dotProduct(n));
+        } catch (IllegalArgumentException e) {
+            // Vectors are parallel (cross product is zero vector) -> hit an edge/vertex
+            return null;
+        }
+
+        if (Util.isZero(sign)) {
+            return null; // Hit an edge/vertex exactly
+        }
+
+        boolean isPositive = sign > 0;
+
+        // 3. Loop through all the remaining edges
+        for (int i = 0; i < size - 1; i++) {
+            v1 = v2;
+            v2 = _vertices.get(i + 1).subtract(p0);
+
+            try {
+                Vector n = v1.crossProduct(v2);
+                sign = Util.alignZero(v.dotProduct(n));
+            } catch (IllegalArgumentException e) {
+                return null;
+            }
+
+            if (Util.isZero(sign)) {
+                return null;
+            }
+
+            // If the sign changes, the point is outside the polygon!
+            if ((sign > 0) != isPositive) {
+                return null;
+            }
+        }
+
+        // 4. If it survived the whole loop, the point is strictly inside the polygon.
+        return planeIntersections;
+    }}
