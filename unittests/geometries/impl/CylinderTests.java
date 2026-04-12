@@ -8,6 +8,10 @@ import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Unit tests for class {@link Cylinder}.
  * The tests verify:
@@ -89,5 +93,50 @@ class CylinderTests {
       // BV04: rim of the top cap (corner between lateral surface and top cap)
       //   point = (1,0,2): t=height, distance from axis = radius; convention → top cap normal
       assertEquals(TOP_NORMAL, cylinder.getNormal(new Point(2, 2, 2)), ERROR_NORMAL);
-   }
+
+   }/**
+       * Test method for {@link geometries.impl.Cylinder#findIntersections(primitives.Ray)}.
+       */
+      @Test
+      void testFindIntersections() {
+         // Simple cylinder along the Z-axis, radius 1, height 2.
+         // Bottom cap is at Z=0, Top cap is at Z=2.
+         Cylinder cylinder = new Cylinder(1d, new Ray(new Point(0, 0, 0), new Vector(0, 0, 1)), 2d);
+
+         // ============ Equivalence Partitions Tests ==============
+
+         // EP01: Ray intersects the lateral surface (side to side)
+         Ray raySide = new Ray(new Point(-2, 0, 1), new Vector(1, 0, 0));
+         List<Point> resSide = cylinder.findIntersections(raySide);
+         assertNotNull(resSide, "Ray crossing sides should return points");
+         assertEquals(2, resSide.size(), "Wrong number of points");
+         if (resSide.get(0).distance(new Point(-2,0,1)) > resSide.get(1).distance(new Point(-2,0,1))) {
+            resSide = List.of(resSide.get(1), resSide.get(0));
+         }
+         assertEquals(List.of(new Point(-1, 0, 1), new Point(1, 0, 1)), resSide, "Side to side intersection");
+
+         // EP02: Ray intersects both the bottom and top caps (cap to cap)
+         Ray rayCaps = new Ray(new Point(0, 0.5, -1), new Vector(0, 0, 1));
+         List<Point> resCaps = cylinder.findIntersections(rayCaps);
+         assertNotNull(resCaps, "Ray crossing caps should return points");
+         assertEquals(2, resCaps.size(), "Wrong number of points");
+         if (resCaps.get(0).distance(new Point(0,0.5,-1)) > resCaps.get(1).distance(new Point(0,0.5,-1))) {
+            resCaps = List.of(resCaps.get(1), resCaps.get(0));
+         }
+         assertEquals(List.of(new Point(0, 0.5, 0), new Point(0, 0.5, 2)), resCaps, "Cap to cap intersection");
+
+         // EP03: Ray intersects one cap and the lateral surface
+         Ray rayCapSide = new Ray(new Point(2, 0, 0.5), new Vector(-1, 0, 1));
+         List<Point> resCapSide = cylinder.findIntersections(rayCapSide);
+         assertNotNull(resCapSide, "Ray crossing cap and side should return points");
+         assertEquals(2, resCapSide.size(), "Wrong number of points");
+         if (resCapSide.get(0).distance(new Point(2,0,0.5)) > resCapSide.get(1).distance(new Point(2,0,0.5))) {
+            resCapSide = List.of(resCapSide.get(1), resCapSide.get(0));
+         }
+         assertEquals(List.of(new Point(1, 0, 1.5), new Point(0.5, 0, 2)), resCapSide, "Cap to side intersection");
+
+         // EP04: Ray misses the cylinder completely
+         Ray rayMiss = new Ray(new Point(3, 0, 0), new Vector(0, 0, 1));
+         assertNull(cylinder.findIntersections(rayMiss), "Ray missing cylinder should return null");
+      }
 }
