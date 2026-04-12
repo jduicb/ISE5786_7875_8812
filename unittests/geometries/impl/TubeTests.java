@@ -154,22 +154,18 @@ class TubeTests {
       // BV15: Orthogonal ray misses the tube completely (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(2, 2, 5), new Vector(1, 0, 0))),
               "Orthogonal ray missing tube");
-      // **** Group 3: Ray is tangent to the Tube (discriminant = 0)
-      // BV21: Tangent ray starts before the tangent point (1 point)
-      List<Point> resTangentBefore = tube.findIntersections(new Ray(new Point(1, -2, 0), new Vector(0, 1, 0)));
-      assertNotNull(resTangentBefore, "Tangent ray should return a point");
-      assertEquals(1, resTangentBefore.size(), "Wrong number of points");
-      assertEquals(List.of(new Point(1, 0, 0)), resTangentBefore, "Tangent ray crossing");
+      // **** Group 3: Ray is tangent to the Tube (Now returning null per Cylinder rules)
+      // BV21: Tangent ray (0 points)
+      assertNull(tube.findIntersections(new Ray(new Point(1, -2, 0), new Vector(0, 1, 0))),
+              "Tangent ray should now return null");
 
-      // BV22: Tangent ray starts exactly at the tangent point (0 points)
-      // Since intersections only count if t > 0 (strictly in front of the ray), this should be null.
+      // BV22: Tangent ray starting exactly at the tangent point (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(1, 0, 0), new Vector(0, 1, 0))),
-              "Tangent ray starting at tangent point");
+              "Tangent ray starting at point should return null");
 
-      // BV23: Tangent ray starts after the tangent point (0 points)
+      // BV23: Tangent ray starting after the tangent point (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(1, 2, 0), new Vector(0, 1, 0))),
-              "Tangent ray starting after tangent point");
-
+              "Tangent ray starting after point should return null");
 
       // **** Group 4: Ray starts exactly on the Tube's central axis
       // BV31: Ray starts on axis and goes orthogonal (1 point)
@@ -240,18 +236,18 @@ class TubeTests {
               tube.findIntersections(new Ray(new Point(0.5, 0, 1), new Vector(-1, 0, 0))), "Negative X inside");
 
 
-      // **** Group 8: Tangent Variations
-      // BV71: Tangent along the top of the tube (Y=1 plane), starts before (1 point)
-      assertEquals(List.of(new Point(0, 1, 5)),
-              tube.findIntersections(new Ray(new Point(-2, 1, 5), new Vector(1, 0, 0))), "Tangent top before");
+// **** Group 7: Tangent Variations (Updated to match Cylinder 'no-tangency' rule)
+      // BV71: Tangent along the top (0 points)
+      assertNull(tube.findIntersections(new Ray(new Point(-2, 1, 5), new Vector(1, 0, 0))),
+              "Tangent ray should return null");
 
       // BV72: Tangent along top, starts at point (0 points)
-      assertNull(tube.findIntersections(new Ray(new Point(0, 1, 5), new Vector(1, 0, 0))), "Tangent top at");
+      assertNull(tube.findIntersections(new Ray(new Point(0, 1, 5), new Vector(1, 0, 0))),
+              "Tangent ray at point should return null");
 
       // BV73: Tangent along top, starts after (0 points)
-      assertNull(tube.findIntersections(new Ray(new Point(2, 1, 5), new Vector(1, 0, 0))), "Tangent top after");
-
-
+      assertNull(tube.findIntersections(new Ray(new Point(2, 1, 5), new Vector(1, 0, 0))),
+              "Tangent ray after point should return null");
       // **** Group 9: Angled Misses (Testing the Discriminant < 0 branch thoroughly)
       // BV81: Ray is angled, passes above the tube (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(-2, 2, 0), new Vector(1, 0, 1))), "Angled miss above");

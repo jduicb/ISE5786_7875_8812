@@ -70,7 +70,7 @@ public class Tube extends RadialGeometry {
         double discriminant = Util.alignZero(b * b - 4 * a * c);
 
         // If discriminant < 0, there are no real solutions (ray misses the tube)
-        if (discriminant < 0) {
+        if (discriminant <= 0) {
             return null;
         }
 
