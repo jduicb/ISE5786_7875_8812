@@ -4,6 +4,7 @@ import static primitives.Util.alignZero;
 import java.util.List;
 import primitives.Point;
 import primitives.Ray;
+import primitives.Util;
 import primitives.Vector;
 
 /**
@@ -31,31 +32,58 @@ public class Triangle extends Polygon {
      */
     @Override
     public List<Point> findIntersections(Ray ray) {
-        // check plane intersection first
-        List<Point> planeHit = _plane.findIntersections(ray);
-        if (planeHit == null) return null;
+        // Möller–Trumbore algorithm
 
-        Point p = planeHit.get(0);
-        Point p0 = ray.head();
+        // 1. Change these from Vector to Point
+        Point v0 = _vertices.get(0);
+        Point v1 = _vertices.get(1);
+        Point v2 = _vertices.get(2);
 
-        // three edge normals test (cross each edge with edge→hit vector, compare sign with normal)
-        Vector v1 = _vertices.get(0).subtract(p0);
-        Vector v2 = _vertices.get(1).subtract(p0);
-        Vector v3 = _vertices.get(2).subtract(p0);
+        // 2. Subtracting Points creates Vectors for the edges
+        Vector e1 = v1.subtract(v0);
+        Vector e2 = v2.subtract(v0);
 
-        Vector d = ray.direction();
-        double s1 = alignZero(d.dotProduct(v1.crossProduct(v2)));
-        if (s1 == 0) return null; // on edge or extension
+        // Calculate determinant to see if ray is parallel to the triangle
+        Vector p = ray.direction().crossProduct(e2);
+        double det = Util.alignZero(e1.dotProduct(p));
 
-        double s2 = alignZero(d.dotProduct(v2.crossProduct(v3)));
-        if (s2 == 0) return null;
+        if (Util.isZero(det)) {
+            return null; // Ray is parallel to the triangle
+        }
 
-        double s3 = alignZero(d.dotProduct(v3.crossProduct(v1)));
-        if (s3 == 0) return null;
+        double invDet = 1d / det;
 
-        // all three must have the same sign
-        return (s1 > 0 && s2 > 0 && s3 > 0) || (s1 < 0 && s2 < 0 && s3 < 0)
-                ? List.of(p)
-                : null;
+        // CRITICAL FIX: If ray starts exactly at v0, subtracting them creates
+        // a ZERO vector (which throws an exception). Return null immediately.
+        if (ray.head().equals(v0)) {
+            return null;
+        }
+
+        // Subtracting the starting Point from the ray's head Point gives the t Vector
+        Vector t = ray.head().subtract(v0);
+
+        // Calculate 'u' parameter and check bounds
+        double u = Util.alignZero(t.dotProduct(p) * invDet);
+        if (u <= 0 || u >= 1) {
+            return null; // Hits an edge or is outside
+        }
+
+        Vector q = t.crossProduct(e1);
+
+        // Calculate 'v' parameter and check bounds
+        double v = Util.alignZero(ray.direction().dotProduct(q) * invDet);
+        if (v <= 0 || Util.alignZero(u + v - 1) >= 0) {
+            return null; // Hits other edges or is outside
+        }
+
+        // Calculate 'tParam' (distance along the ray)
+        double tParam = Util.alignZero(e2.dotProduct(q) * invDet);
+
+        // Ensure the intersection is strictly in front of the ray camera
+        if (tParam <= 0) {
+            return null;
+        }
+
+        return List.of(ray.getPoint(tParam));
     }
 }
