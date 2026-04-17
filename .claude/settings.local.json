@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(javac -version)",
+      "Bash(javac -d out/production -cp src src/primitives/*.java src/geometries/api/*.java src/geometries/impl/*.java src/renderer/*.java)",
+      "Bash(javac -d out/test -cp src:out/production unittests/renderer/CameraIntegrationTests.java)",
+      "Bash(javac -d out/production -cp src src/renderer/*.java)"
+    ]
+  }
+}

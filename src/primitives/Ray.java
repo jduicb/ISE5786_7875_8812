@@ -16,8 +16,7 @@ public final class Ray {
 
     /**
      * Constructor from starting point and direction vector.
-     * The direction vector is normalized before being stored.
-     *
+     * The direction vector is normalized before being stored
      * @param head starting point of the ray
      * @param direction direction vector
      */
