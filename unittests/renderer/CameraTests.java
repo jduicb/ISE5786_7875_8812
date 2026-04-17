@@ -271,4 +271,70 @@ class CameraTests {
       Ray rayBV06 = camera3x3.constructRay(0, 0);
       assertEquals(new Ray(LOCATION, new Vector(-2, 2, -10)), rayBV06, ERROR_CONSTRUCT_RAY);
    }
+
+   /**
+    * Test method for {@link renderer.Camera.Builder#rotate(double)}.
+    * <p>
+    * Verifies the rotation indirectly by comparing rays produced by
+    * {@link Camera#constructRay(int, int)} before and after rotation.
+    * No getters are used; correctness is inferred from the ray directions.
+    * </p>
+    * <p>
+    * Setup: camera at origin, vTo = (0,0,−1), vUp = (0,1,0),
+    * 8×8 view plane at distance 10, 4×4 resolution.
+    * Before any rotation, pixel (0,0) gives direction (−3, 3, −10)
+    * and pixel (1,1) gives (−1, 1, −10) — confirmed by testConstructRay BV01/EP01.
+    * </p>
+    */
+   @Test
+   void testRotate() {
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP01: 90° clockwise — vUp becomes (1,0,0), vRight becomes (0,−1,0).
+      // Pixel (0,0): xJ = −3, yI = 3  →  pPixel = (0,0,−10) + (0,−1,0)·(−3) + (1,0,0)·3
+      //            = (3, 3, −10)
+      Camera camera90 = baseBuilder()
+         .setDirection(V_TO, V_UP)
+         .setVpSize(8, 8)
+         .setResolution(4, 4)
+         .rotate(90)
+         .build();
+      assertEquals(new Ray(LOCATION, new Vector(3, 3, -10)),
+                   camera90.constructRay(0, 0), ERROR_CONSTRUCT_RAY);
+
+      // EP02: 45° clockwise — vUp becomes (1,1,0)/√2, vRight becomes (1,−1,0)/√2.
+      // Pixel (0,0): xJ = −3, yI = 3
+      //   pPixel = (0,0,−10) + (1/√2,−1/√2,0)·(−3) + (1/√2,1/√2,0)·3
+      //          = (0,0,−10) + (0, 6/√2, 0)  =  (0, 3√2, −10)
+      Camera camera45 = baseBuilder()
+         .setDirection(V_TO, V_UP)
+         .setVpSize(8, 8)
+         .setResolution(4, 4)
+         .rotate(45)
+         .build();
+      assertEquals(new Ray(LOCATION, new Vector(0, 3 * Math.sqrt(2), -10)),
+                   camera45.constructRay(0, 0), ERROR_CONSTRUCT_RAY);
+
+      // =============== Boundary Values Tests ==================
+
+      // BV01: 0° rotation — camera unchanged; pixel (0,0) must still give (−3, 3, −10).
+      Camera camera0 = baseBuilder()
+         .setDirection(V_TO, V_UP)
+         .setVpSize(8, 8)
+         .setResolution(4, 4)
+         .rotate(0)
+         .build();
+      assertEquals(new Ray(LOCATION, new Vector(-3, 3, -10)),
+                   camera0.constructRay(0, 0), ERROR_CONSTRUCT_RAY);
+
+      // BV02: 360° rotation — full circle; pixel (0,0) must return to (−3, 3, −10).
+      Camera camera360 = baseBuilder()
+         .setDirection(V_TO, V_UP)
+         .setVpSize(8, 8)
+         .setResolution(4, 4)
+         .rotate(360)
+         .build();
+      assertEquals(new Ray(LOCATION, new Vector(-3, 3, -10)),
+                   camera360.constructRay(0, 0), ERROR_CONSTRUCT_RAY);
+   }
 }

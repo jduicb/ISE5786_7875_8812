@@ -154,27 +154,27 @@ public final class Camera {
         }
 
         /**
-         * Sets the camera orientation from explicit forward and up vectors.
+         * Sets the camera orientation from a forward vector and a general up hint.
          * <p>
-         * Both vectors are normalized. {@code vRight} is derived as
-         * {@code vTo × vUp} and must be non-zero, which requires the two vectors
-         * to be non-parallel and orthogonal (dot product = 0).
+         * {@code vUp} does <em>not</em> need to be orthogonal to {@code vTo}; it is
+         * used only to define the desired "up" side of the image. The three final
+         * unit vectors are derived via Gram-Schmidt:
+         * <ol>
+         *   <li>{@code vRight = normalize(vTo × vUp)} — perpendicular to both</li>
+         *   <li>{@code vUp    = normalize(vRight × vTo)} — true up, orthogonal to vTo</li>
+         * </ol>
+         * Both input vectors must be non-zero and non-parallel (otherwise the cross
+         * product would be zero and {@link Vector} would throw).
          * </p>
          *
          * @param vTo forward direction (need not be unit length)
-         * @param vUp up direction (need not be unit length)
+         * @param vUp general up hint (need not be orthogonal to vTo)
          * @return this builder for method chaining
-         * @throws IllegalArgumentException if vTo and vUp are not orthogonal
          */
         public Builder setDirection(Vector vTo, Vector vUp) {
-            this.vTo = vTo.normalize();
-            this.vUp = vUp.normalize();
-
-            if (!Util.isZero(this.vTo.dotProduct(this.vUp))) {
-                throw new IllegalArgumentException("Direction vectors must be orthogonal");
-            }
-
-            this.vRight = this.vTo.crossProduct(this.vUp).normalize();
+            this.vTo    = vTo.normalize();
+            this.vRight = this.vTo.crossProduct(vUp).normalize();
+            this.vUp    = this.vRight.crossProduct(this.vTo).normalize();
             return this;
         }
 
@@ -236,6 +236,56 @@ public final class Camera {
         public Builder setResolution(int nX, int nY) {
             this.nX = nX;
             this.nY = nY;
+            return this;
+        }
+
+        /**
+         * Rotates the camera around its own forward axis ({@code vTo}) by the given
+         * angle <em>clockwise</em> as viewed on the screen (i.e., looking in the
+         * {@code vTo} direction).
+         * <p>
+         * Uses Rodrigues' rotation formula. Because {@code vTo · vUp = 0} and
+         * {@code vTo · vRight = 0}, the formula reduces to:
+         * <pre>
+         *   vRight = vTo × vUp   →   vTo × vUp   =  vRight
+         *                             vTo × vRight = −vUp
+         *
+         *   vUp_new    =  vUp    · cos(θ)  +  vRight · sin(θ)
+         *   vRight_new =  vRight · cos(θ)  −  vUp    · sin(θ)
+         * </pre>
+         * Zero-guards prevent passing a near-zero scalar to
+         * {@link Vector#scale(double)}, which would produce an illegal zero vector.
+         * </p>
+         *
+         * @param angleDegrees clockwise rotation angle in degrees
+         * @return this builder for method chaining
+         */
+        public Builder rotate(double angleDegrees) {
+            double cosA = Math.cos(Math.toRadians(angleDegrees));
+            double sinA = Math.sin(Math.toRadians(angleDegrees));
+
+            // vUp_new = vUp * cos + vRight * sin
+            Vector newVUp;
+            if (Util.isZero(cosA)) {
+                newVUp = vRight.scale(sinA);
+            } else if (Util.isZero(sinA)) {
+                newVUp = vUp.scale(cosA);
+            } else {
+                newVUp = vUp.scale(cosA).add(vRight.scale(sinA));
+            }
+
+            // vRight_new = vRight * cos - vUp * sin
+            Vector newVRight;
+            if (Util.isZero(cosA)) {
+                newVRight = vUp.scale(-sinA);
+            } else if (Util.isZero(sinA)) {
+                newVRight = vRight.scale(cosA);
+            } else {
+                newVRight = vRight.scale(cosA).add(vUp.scale(-sinA));
+            }
+
+            this.vUp    = newVUp.normalize();
+            this.vRight = newVRight.normalize();
             return this;
         }
 

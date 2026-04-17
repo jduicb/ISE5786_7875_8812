@@ -17,12 +17,10 @@ import primitives.Vector;
  * Integration tests for {@link Camera#constructRay(int, int)} combined with
  * geometry intersection.
  * <p>
- * Each test uses a 3×3 grid (resolution 3×3, view-plane 3×3 units, distance 1).
- * With the camera at the origin looking down the −Z axis, each pixel (j,i)
- * produces a ray in direction (j−1, 1−i, −1). At depth z=−d the ray hits
- * world-position (d·(j−1), d·(1−i), −d). Tests count the total number of
- * intersection points returned across all nine pixels and compare to the
- * analytically expected value.
+ * All tests use the same camera: origin, looking down −Z, 3×3 view-plane,
+ * distance 1, 3×3 resolution.  Each pixel (j,i) fires a ray in direction
+ * (j−1, 1−i, −1).  At depth d that ray reaches world point (d(j−1), d(1−i), −d).
+ * Tests sum intersection counts across all nine pixels.
  * </p>
  */
 class CameraIntegrationTests {
@@ -56,12 +54,12 @@ class CameraIntegrationTests {
 	}
 
 	/**
-	 * Counts total intersection points produced by shooting one ray per pixel
-	 * through a 3×3 grid against the given geometry.
+	 * Sums intersection points produced by shooting one ray per pixel through the
+	 * 3×3 grid against {@code geometry}.
 	 *
-	 * @param camera   the camera whose {@link Camera#constructRay} is under test
-	 * @param geometry any {@link geometries.api.Intersectable} shape
-	 * @return sum of intersection-point counts across all 9 pixels
+	 * @param camera   camera under test
+	 * @param geometry shape to intersect against
+	 * @return total number of intersection points across all 9 pixels
 	 */
 	private int countIntersections(Camera camera, geometries.api.Intersectable geometry) {
 		int total = 0;
@@ -77,98 +75,210 @@ class CameraIntegrationTests {
 		return total;
 	}
 
+	// ============================================================
+	// Sphere integration tests
+	// ============================================================
+
 	/**
-	 * Camera + Sphere: only the center ray hits a small sphere (2 intersections).
+	 * Camera + Sphere: only the center ray hits (2 intersections).
 	 * <p>
-	 * The sphere at (0,0,−3) with radius 1 is centred on the Z axis. The center
-	 * pixel ray (direction (0,0,−1)) passes through it at t = 2 and t = 4 (2 hits).
-	 * The eight surrounding pixel rays have horizontal/vertical offsets of ±1 or
-	 * ±1,±1, placing them at minimum distances of √2 ≈ 1.41 and √3 ≈ 1.73 from
-	 * the sphere centre — both exceed the radius 1, so they all miss.
+	 * Sphere centre (0,0,−3) r=1. The center ray (0,0,−1) intersects at t=2 and
+	 * t=4. The eight surrounding rays are at minimum distances of √2 ≈ 1.41
+	 * (edge pixels) and √3 ≈ 1.73 (corner pixels) from the centre — both exceed
+	 * radius 1, so those rays miss.
 	 * </p>
 	 */
 	@Test
-	void testCameraSphereCenter2Intersections() {
+	void testCameraSphere2Intersections() {
 		Sphere sphere = new Sphere(new Point(0, 0, -3), 1);
 		assertEquals(2, countIntersections(buildCamera(), sphere),
-			"Camera + small Sphere: only center ray should hit (2 intersections)");
+			"Sphere (0,0,-3) r=1: only center ray hits (2 intersections)");
 	}
 
 	/**
-	 * Camera + Sphere: all 9 rays enter and exit the sphere (18 intersections).
+	 * Camera + Sphere: all 9 rays enter and exit (18 intersections).
 	 * <p>
-	 * The sphere is centred at (0,0,−5) with radius 4.5. The farthest pixel rays
-	 * (corner pixels, direction (±1,±1,−1)) have a minimum distance of
-	 * 5√6/3 ≈ 4.08 from the sphere centre, which is less than the radius 4.5, so
-	 * every ray enters and exits the sphere — 2 points per ray × 9 rays = 18.
+	 * Sphere (0,0,−5) r=4.5. Corner rays have minimum distance 5√6/3 ≈ 4.08 to
+	 * the centre, which is less than r=4.5, so every ray crosses the sphere twice.
 	 * </p>
 	 */
 	@Test
-	void testCameraSphereShoots3RaysIntersections() {
+	void testCameraSphere18Intersections() {
 		Sphere sphere = new Sphere(new Point(0, 0, -5), 4.5);
 		assertEquals(18, countIntersections(buildCamera(), sphere),
-			"Camera + Sphere: all 9 rays should enter and exit (2 hits each)");
+			"Sphere (0,0,-5) r=4.5: all 9 rays enter and exit (18 intersections)");
 	}
 
 	/**
-	 * Camera + Plane: every ray hits the plane exactly once (9 intersections).
+	 * Camera + Sphere: centre and 4 edge pixels hit, corners miss (10 intersections).
 	 * <p>
-	 * The plane is perpendicular to the Z axis (z = −3). All nine pixel rays have
-	 * a non-zero Z component (−1), so none is parallel to the plane; each
-	 * intersects exactly once regardless of its horizontal offset.
+	 * Sphere (0,0,−5) r=3.75. Edge-pixel rays have minimum distance √12.5 ≈ 3.54
+	 * to the centre (3.54 &lt; 3.75 → 2 intersections each). Corner rays have
+	 * minimum distance 5√6/3 ≈ 4.08 (4.08 &gt; 3.75 → miss).
+	 * Total: (1 centre + 4 edge) × 2 = 10.
 	 * </p>
 	 */
 	@Test
-	void testCameraPlane3RaysIntersections() {
-		// Three non-collinear points that all lie on z = -3
+	void testCameraSphere10Intersections() {
+		Sphere sphere = new Sphere(new Point(0, 0, -5), 3.75);
+		assertEquals(10, countIntersections(buildCamera(), sphere),
+			"Sphere (0,0,-5) r=3.75: centre + 4 edge pixels hit × 2 = 10 intersections");
+	}
+
+	/**
+	 * Camera + Sphere: camera inside sphere, all 9 rays exit once (9 intersections).
+	 * <p>
+	 * Sphere (0,0,−2) r=2.5. Camera-to-centre distance is 2 &lt; r=2.5, so the
+	 * camera is inside the sphere. Every forward ray has exactly one valid
+	 * (positive-t) intersection — the exit point. The backward (negative-t)
+	 * intersection is discarded by the ray-casting convention.
+	 * </p>
+	 */
+	@Test
+	void testCameraSphere9Intersections() {
+		Sphere sphere = new Sphere(new Point(0, 0, -2), 2.5);
+		assertEquals(9, countIntersections(buildCamera(), sphere),
+			"Sphere (0,0,-2) r=2.5: camera inside, all 9 rays exit once = 9 intersections");
+	}
+
+	/**
+	 * Camera + Sphere: sphere is behind the camera (0 intersections).
+	 * <p>
+	 * Sphere (0,0,1) r=0.5 lies in the +Z half-space. All rays travel in the −Z
+	 * direction, so no ray can reach the sphere for t &gt; 0.
+	 * </p>
+	 */
+	@Test
+	void testCameraSphere0Intersections() {
+		Sphere sphere = new Sphere(new Point(0, 0, 1), 0.5);
+		assertEquals(0, countIntersections(buildCamera(), sphere),
+			"Sphere behind camera: no ray hits (0 intersections)");
+	}
+
+	// ============================================================
+	// Plane integration tests
+	// ============================================================
+
+	/**
+	 * Camera + Plane: all 9 rays hit a plane perpendicular to Z (9 intersections).
+	 * <p>
+	 * Plane z=−3 (normal (0,0,1)). All rays have Z component −1 ≠ 0, so none is
+	 * parallel to the plane; every ray intersects exactly once.
+	 * </p>
+	 */
+	@Test
+	void testCameraPlane9IntersectionsPerpendicular() {
 		Plane plane = new Plane(
 			new Point(-3, -3, -3),
-			new Point(3, -3, -3),
-			new Point(0, 3, -3)
+			new Point(3,  -3, -3),
+			new Point(0,   3, -3)
 		);
 		assertEquals(9, countIntersections(buildCamera(), plane),
-			"Camera + Plane: all 9 rays should hit once (perpendicular plane)");
+			"Plane z=−3 (perpendicular): all 9 rays hit once = 9 intersections");
 	}
 
 	/**
-	 * Camera + Triangle: only the center ray hits a small triangle (1 intersection).
+	 * Camera + Plane: all 9 rays hit a tilted plane (9 intersections).
 	 * <p>
-	 * The triangle lies at z = −3 with vertices (0, 1, −3), (1, −1, −3), (−1, −1, −3).
-	 * Its bounding region in that plane is roughly [−1,1] × [−1,1]. The center pixel
-	 * ray hits z = −3 at (0, 0, −3), which is inside the triangle (1 hit). All other
-	 * eight pixel rays hit z = −3 at points with |x| or |y| ≥ 3, which lie well
-	 * outside the triangle (0 hits each).
+	 * Plane equation y+2z=−10 (normal (0,1,2)). For rows 0, 1, 2 the dot product
+	 * of each ray direction with the normal is −1, −2, −3 respectively — all
+	 * non-zero — so every ray intersects the plane once.
 	 * </p>
 	 */
 	@Test
-	void testCameraTriangleCenter1Intersection() {
+	void testCameraPlane9IntersectionsTilted() {
+		// Points on plane y + 2z = -10
+		Plane plane = new Plane(
+			new Point(0, 0, -5),
+			new Point(1, 0, -5),
+			new Point(0, 2, -6)
+		);
+		assertEquals(9, countIntersections(buildCamera(), plane),
+			"Plane y+2z=−10 (tilted): all 9 rays hit once = 9 intersections");
+	}
+
+	/**
+	 * Camera + Plane: top row of pixels is parallel to the plane (6 intersections).
+	 * <p>
+	 * Plane equation y+z=−5 (normal (0,1,1)). Row-0 rays have direction
+	 * (j−1, 1, −1); their dot product with (0,1,1) is 1+(−1)=0, so they are
+	 * parallel to the plane and produce no intersection. Rows 1 and 2 have
+	 * dot products −1 and −2, so each of their three rays hits once.
+	 * Total: 3 + 3 = 6.
+	 * </p>
+	 */
+	@Test
+	void testCameraPlane6Intersections() {
+		// Points on plane y + z = -5
+		Plane plane = new Plane(
+			new Point(0, 0, -5),
+			new Point(1, 0, -5),
+			new Point(0, 1, -6)
+		);
+		assertEquals(6, countIntersections(buildCamera(), plane),
+			"Plane y+z=−5: top row parallel (misses), rows 1 and 2 hit once each = 6");
+	}
+
+	// ============================================================
+	// Triangle integration tests
+	// ============================================================
+
+	/**
+	 * Camera + Triangle: only the center ray hits (1 intersection).
+	 * <p>
+	 * Triangle at z=−3 with vertices (0,1,−3), (1,−1,−3), (−1,−1,−3). Its 2D
+	 * footprint in the z=−3 plane is roughly [−1,1]×[−1,1]. The center pixel ray
+	 * hits (0,0,−3), which is inside the triangle. The eight other pixel rays hit
+	 * points at distance ≥3 from the origin, outside the triangle.
+	 * </p>
+	 */
+	@Test
+	void testCameraTriangle1Intersection() {
 		Triangle triangle = new Triangle(
-			new Point(0,  1, -3),
-			new Point(1, -1, -3),
+			new Point( 0,  1, -3),
+			new Point( 1, -1, -3),
 			new Point(-1, -1, -3)
 		);
 		assertEquals(1, countIntersections(buildCamera(), triangle),
-			"Camera + small Triangle: only center ray should hit (1 intersection)");
+			"Small triangle: only center ray hits (1 intersection)");
 	}
 
 	/**
-	 * Camera + Triangle: all 9 rays pierce the triangle (9 intersections).
+	 * Camera + Triangle: center and top-center rays hit (2 intersections).
 	 * <p>
-	 * Each pixel ray (j,i) hits z = −3 at the point (3(j−1), 3(1−i), −3).
-	 * The nine hit points span [−3,3] × [−3,3] in that plane. The triangle
-	 * with vertices (0,10,−3), (−10,−10,−3), (10,−10,−3) contains all nine
-	 * points: at height y = 3 (top row) its left boundary is at x = −3.5 and
-	 * right at x = 3.5, which brackets every hit-point x in [−3,3].
+	 * Triangle at z=−3 with vertices (−0.5,−0.5,−3), (0.5,−0.5,−3), (0,4,−3).
+	 * Pixel rays reach z=−3 at (3(j−1), 3(1−i), −3). The two points inside the
+	 * triangle are (0,0,−3) (center pixel) and (0,3,−3) (top-center pixel). All
+	 * other hit-points lie at |x|=3 or y=−3, outside the triangle's narrow apex.
 	 * </p>
 	 */
 	@Test
-	void testCameraTriangle3RaysIntersections() {
+	void testCameraTriangle2Intersections() {
 		Triangle triangle = new Triangle(
-			new Point(0, 10, -3),
-			new Point(-10, -10, -3),
-			new Point(10, -10, -3)
+			new Point(-0.5, -0.5, -3),
+			new Point( 0.5, -0.5, -3),
+			new Point( 0,    4,   -3)
+		);
+		assertEquals(2, countIntersections(buildCamera(), triangle),
+			"Medium triangle: center + top-center rays hit (2 intersections)");
+	}
+
+	/**
+	 * Camera + Triangle: all 9 rays pierce a large triangle (9 intersections).
+	 * <p>
+	 * Triangle at z=−3 with vertices (0,10,−3), (−10,−10,−3), (10,−10,−3). At
+	 * row y=3 (top pixel hits) the triangle spans x ∈ [−3.5, 3.5], which brackets
+	 * every hit-point x ∈ [−3, 3]. All 9 hit-points lie inside the triangle.
+	 * </p>
+	 */
+	@Test
+	void testCameraTriangle9Intersections() {
+		Triangle triangle = new Triangle(
+			new Point(  0, 10, -3),
+			new Point(-10,-10, -3),
+			new Point( 10,-10, -3)
 		);
 		assertEquals(9, countIntersections(buildCamera(), triangle),
-			"Camera + Triangle: all 9 rays should hit the large triangle");
+			"Large triangle: all 9 rays hit (9 intersections)");
 	}
 }
