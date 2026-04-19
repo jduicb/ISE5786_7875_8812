@@ -236,7 +236,7 @@ class TubeTests {
               tube.findIntersections(new Ray(new Point(0.5, 0, 1), new Vector(-1, 0, 0))), "Negative X inside");
 
 
-// **** Group 7: Tangent Variations (Updated to match Cylinder 'no-tangency' rule)
+      // **** Group 8: Tangent Variations (Updated to match Cylinder 'no-tangency' rule)
       // BV71: Tangent along the top (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(-2, 1, 5), new Vector(1, 0, 0))),
               "Tangent ray should return null");

@@ -100,4 +100,5 @@ public class Tube extends RadialGeometry {
         }
 
         return null; // Both points are behind the ray
-    }}
+    }
+}

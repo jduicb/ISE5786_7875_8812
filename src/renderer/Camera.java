@@ -10,67 +10,35 @@ import primitives.Util;
 /**
  * Represents a pinhole camera in a 3D scene.
  * <p>
- * The camera is positioned at {@code p0} and oriented by three orthogonal unit
- * vectors: {@code vTo} (forward into the scene), {@code vUp} (up), and
- * {@code vRight} (right, derived as {@code vTo × vUp}). A rectangular view plane
- * sits at distance {@code d} in front of the camera and is divided into
- * {@code nX × nY} pixels.
- * </p>
- * <p>
- * The only rendering operation is {@link #constructRay(int, int)}, which builds
- * a ray from the camera eye through the centre of a given pixel.
- * </p>
- * <p>
- * Immutable: all fields are final. Use {@link #getBuilder()} to construct instances.
+ * This class uses a specific Builder pattern where the Camera fields are mutable
+ * during construction, and the {@code build()} method returns a clone of the built object.
  * </p>
  */
-public final class Camera {
-    /** Eye position of the camera. */
-    private final Point p0;
-    /** Unit forward direction (into the scene). */
-    private final Vector vTo;
-    /** Unit up direction. */
-    private final Vector vUp;
-    /** Unit right direction; derived as {@code vTo × vUp} during construction. */
-    private final Vector vRight;
-    /** Physical width and height of the view plane. */
-    private final double width, height;
-    /** Distance from the eye to the view plane along {@code vTo}. */
-    private final double distance;
-    /** Horizontal and vertical pixel counts (image resolution). */
-    private final int nX, nY;
-    /** Pre-computed centre of the view plane: {@code p0 + vTo * distance}. */
-    private final Point pCenter;
-    /** Pre-computed pixel dimensions: {@code width/nX} and {@code height/nY}. */
-    private final double pW, pH;
+public class Camera implements Cloneable {
+
+    // ============ Camera Fields (Not final per instructions) ============
+    private Point _p0;
+    private Vector _vTo;
+    private Vector _vUp;
+    private Vector _vRight;
+
+    private double _width;
+    private double _height;
+    private double _distance;
+
+    private int _nX = 1;
+    private int _nY = 1;
+
+    // --- Helper Fields ---
+    private Point _pCenter;
+    private double _pW;
+    private double _pH;
 
     /**
-     * Private constructor. Use {@link #getBuilder()} instead.
-     * <p>
-     * Receives resolved (already-validated, default-applied) nX and nY directly
-     * so that the Builder's sentinel fields are never mutated. All derived values
-     * ({@code pCenter}, {@code pW}, {@code pH}) are computed here from the final
-     * field values, keeping the Builder reusable after {@code build()} returns.
-     * </p>
-     *
-     * @param builder    validated builder carrying the raw parameters
-     * @param resolvedNX horizontal resolution after default applied
-     * @param resolvedNY vertical resolution after default applied
+     * Private default constructor.
+     * Prevents instantiation from outside the class.
      */
-    private Camera(Builder builder, int resolvedNX, int resolvedNY) {
-        this.p0       = builder.p0;
-        this.vTo      = builder.vTo;
-        this.vUp      = builder.vUp;
-        this.vRight   = builder.vRight;
-        this.width    = builder.width;
-        this.height   = builder.height;
-        this.distance = builder.distance;
-        this.nX       = resolvedNX;
-        this.nY       = resolvedNY;
-        this.pCenter  = p0.add(vTo.scale(distance));
-        this.pW       = width  / nX;
-        this.pH       = height / nY;
-    }
+    private Camera() {}
 
     /**
      * Returns a new camera builder.
@@ -82,264 +50,231 @@ public final class Camera {
     }
 
     /**
-     * Constructs a ray from the camera eye through the centre of pixel (column, row).
-     * <p>
-     * Pixel offsets from the view-plane centre are computed as:
-     * <pre>
-     *   xJ = (column - (nX-1)/2.0) * pixelWidth     // positive → right
-     *   yI = ((nY-1)/2.0 - row)    * pixelHeight    // positive → up
-     * </pre>
-     * The zero-check before {@code scale()} is required because {@link Vector}
-     * forbids zero-length vectors; scaling by 0 would throw.
-     * </p>
+     * Constructs a ray from the camera eye through the centre of pixel (xIndex, yIndex).
      *
-     * @param column zero-based pixel column (left = 0)
-     * @param row    zero-based pixel row (top = 0)
-     * @return ray from {@code p0} through the pixel centre; direction is not normalized
-     *         (Ray normalizes it internally)
+     * @param xIndex zero-based pixel column (left = 0)
+     * @param yIndex zero-based pixel row (top = 0)
+     * @return ray from {@code p0} through the pixel centre
      */
-    public Ray constructRay(int column, int row) {
-        double xJ = (column - (nX - 1) / 2.0) * pW;
-        double yI = ((nY - 1) / 2.0 - row) * pH;
+    public Ray constructRay(int xIndex, int yIndex) {
+        // Calculate offset from the center
+        double xJ = (xIndex - (_nX - 1) / 2.0) * _pW;
+        double yI = ((_nY - 1) / 2.0 - yIndex) * _pH;
 
-        Point pPixel = pCenter;
+        Point pPixel = _pCenter;
         if (!Util.isZero(xJ)) {
-            pPixel = pPixel.add(vRight.scale(xJ));
+            pPixel = pPixel.add(_vRight.scale(xJ));
         }
         if (!Util.isZero(yI)) {
-            pPixel = pPixel.add(vUp.scale(yI));
+            pPixel = pPixel.add(_vUp.scale(yI));
         }
 
-        return new Ray(p0, pPixel.subtract(p0));
+        return new Ray(_p0, pPixel.subtract(_p0));
     }
 
+    // ================== BUILDER CLASS ==================
+
     /**
-     * Mutable builder for constructing immutable {@link Camera} instances.
-     * <p>
-     * Required before calling {@link #build()}: location, direction, view-plane
-     * size, and view-plane distance. Resolution is optional; it defaults to 1×1
-     * if not set (useful for tests that verify only build validity, not ray
-     * construction).
-     * </p>
-     * <p>
-     * All geometric validation and derivation ({@code vRight}, {@code pCenter},
-     * pixel sizes) happen in {@link #build()} so that partial state is never
-     * observable.
-     * </p>
+     * Builder class for Camera.
      */
     public static class Builder {
-        /** Eye position; null until {@link #setLocation} is called. */
-        private Point p0;
-        /** Normalized forward, up, and right vectors; null until direction is set. */
-        private Vector vTo, vUp, vRight;
-        /** View-plane dimensions; -1 signals "not set". */
-        private double width = -1, height = -1;
-        /** View-plane distance; -1 signals "not set". */
-        private double distance = -1;
-        /** Resolution; {@code Integer.MIN_VALUE} signals "not set" (distinguishable from
-         *  any legal value including -1, 0, or positive integers). */
-        private int nX = Integer.MIN_VALUE, nY = Integer.MIN_VALUE;
-        // No derived-value fields here — they are computed inside the Camera constructor
-        // so that this Builder can be reused after build() returns.
+
+        /** The mutable camera object being built */
+        private final Camera _camera = new Camera();
+
+        // --- Builder Helper Fields ---
+        private Vector _bVTo;
+        private Point _bTarget;
+        private Vector _bVUp;
+        private double _bAngleDegrees = 0;
 
         /**
          * Sets the camera location.
-         *
          * @param p0 the camera location point
-         * @return this builder for method chaining
+         * @return this builder
          */
         public Builder setLocation(Point p0) {
-            this.p0 = p0;
+            _camera._p0 = p0;
             return this;
         }
 
         /**
-         * Sets the camera orientation from a forward vector and a general up hint.
-         * <p>
-         * {@code vUp} does <em>not</em> need to be orthogonal to {@code vTo}; it is
-         * used only to define the desired "up" side of the image. The three final
-         * unit vectors are derived via Gram-Schmidt:
-         * <ol>
-         *   <li>{@code vRight = normalize(vTo × vUp)} — perpendicular to both</li>
-         *   <li>{@code vUp    = normalize(vRight × vTo)} — true up, orthogonal to vTo</li>
-         * </ol>
-         * Both input vectors must be non-zero and non-parallel (otherwise the cross
-         * product would be zero and {@link Vector} would throw).
-         * </p>
-         *
-         * @param vTo forward direction (need not be unit length)
-         * @param vUp general up hint (need not be orthogonal to vTo)
-         * @return this builder for method chaining
+         * Sets the camera orientation.
+         * @param vTo forward direction
+         * @param vUp general up hint
+         * @return this builder
          */
         public Builder setDirection(Vector vTo, Vector vUp) {
-            this.vTo    = vTo.normalize();
-            this.vRight = this.vTo.crossProduct(vUp).normalize();
-            this.vUp    = this.vRight.crossProduct(this.vTo).normalize();
+            this._bVTo = vTo;
+            this._bVUp = vUp;
             return this;
         }
 
         /**
-         * Points the camera at {@code target}; uses world-up (0,1,0) as the up
-         * direction. Requires {@link #setLocation} to have been called first so
-         * that {@code vTo = target − p0} can be computed.
-         *
+         * Points the camera at a target point.
          * @param target the point to look at
-         * @return this builder for method chaining
+         * @param vUp desired up direction
+         * @return this builder
          */
-        public Builder setDirection(Point target) {
-            return setDirection(target.subtract(p0), new Vector(0, 1, 0));
+        public Builder setDirection(Point target, Vector vUp) {
+            this._bTarget = target;
+            this._bVUp = vUp;
+            return this;
         }
 
         /**
-         * Points the camera at {@code target} with an explicit up direction.
-         * Requires {@link #setLocation} to have been called first.
-         *
+         * Points the camera at a target point using the default Y-axis as UP.
          * @param target the point to look at
-         * @param vUp    desired up direction (need not be unit length)
-         * @return this builder for method chaining
+         * @return this builder
          */
-        public Builder setDirection(Point target, Vector vUp) {
-            return setDirection(target.subtract(p0), vUp);
+        public Builder setDirection(Point target) {
+            this._bTarget = target;
+            // The instructions say: אם אין – יש לאתחל ל-Vector.AXIS_Y
+            // Assuming you have Vector.AXIS_Y, otherwise fallback to standard (0,1,0)
+            this._bVUp = new Vector(0, 1, 0);
+            return this;
         }
 
         /**
          * Sets the view-plane dimensions.
-         *
          * @param width  the view-plane width
          * @param height the view-plane height
-         * @return this builder for method chaining
+         * @return this builder
          */
         public Builder setVpSize(double width, double height) {
-            this.width = width;
-            this.height = height;
+            _camera._width = width;
+            _camera._height = height;
             return this;
         }
 
         /**
          * Sets the distance from the camera to the view plane.
-         *
          * @param distance the view-plane distance
-         * @return this builder for method chaining
+         * @return this builder
          */
         public Builder setVpDistance(double distance) {
-            this.distance = distance;
+            _camera._distance = distance;
             return this;
         }
 
         /**
-         * Sets the view-plane resolution (image dimensions).
-         *
+         * Sets the view-plane resolution.
          * @param nX the number of pixels horizontally
          * @param nY the number of pixels vertically
-         * @return this builder for method chaining
+         * @return this builder
          */
         public Builder setResolution(int nX, int nY) {
-            this.nX = nX;
-            this.nY = nY;
+            _camera._nX = nX;
+            _camera._nY = nY;
             return this;
         }
 
         /**
-         * Rotates the camera around its own forward axis ({@code vTo}) by the given
-         * angle <em>clockwise</em> as viewed on the screen (i.e., looking in the
-         * {@code vTo} direction).
-         * <p>
-         * Uses Rodrigues' rotation formula. Because {@code vTo · vUp = 0} and
-         * {@code vTo · vRight = 0}, the formula reduces to:
-         * <pre>
-         *   vRight = vTo × vUp   →   vTo × vUp   =  vRight
-         *                             vTo × vRight = −vUp
-         *
-         *   vUp_new    =  vUp    · cos(θ)  +  vRight · sin(θ)
-         *   vRight_new =  vRight · cos(θ)  −  vUp    · sin(θ)
-         * </pre>
-         * Zero-guards prevent passing a near-zero scalar to
-         * {@link Vector#scale(double)}, which would produce an illegal zero vector.
-         * </p>
-         *
+         * Bonus: Saves the rotation angle to be applied during the build phase.
          * @param angleDegrees clockwise rotation angle in degrees
-         * @return this builder for method chaining
+         * @return this builder
          */
         public Builder rotate(double angleDegrees) {
-            double cosA = Math.cos(Math.toRadians(angleDegrees));
-            double sinA = Math.sin(Math.toRadians(angleDegrees));
-
-            // vUp_new = vUp * cos + vRight * sin
-            Vector newVUp;
-            if (Util.isZero(cosA)) {
-                newVUp = vRight.scale(sinA);
-            } else if (Util.isZero(sinA)) {
-                newVUp = vUp.scale(cosA);
-            } else {
-                newVUp = vUp.scale(cosA).add(vRight.scale(sinA));
-            }
-
-            // vRight_new = vRight * cos - vUp * sin
-            Vector newVRight;
-            if (Util.isZero(cosA)) {
-                newVRight = vUp.scale(-sinA);
-            } else if (Util.isZero(sinA)) {
-                newVRight = vRight.scale(cosA);
-            } else {
-                newVRight = vRight.scale(cosA).add(vUp.scale(-sinA));
-            }
-
-            this.vUp    = newVUp.normalize();
-            this.vRight = newVRight.normalize();
+            this._bAngleDegrees = angleDegrees;
             return this;
         }
 
         /**
-         * Validates all parameters and returns an immutable {@link Camera}.
-         * <p>
-         * Validation rules:
-         * <ul>
-         *   <li>{@code p0} and direction ({@code vTo/vUp/vRight}) must be set →
-         *       {@link MissingResourceException}</li>
-         *   <li>Width, height, and distance must be positive →
-         *       {@link IllegalArgumentException}</li>
-         *   <li>Resolution, if set, must be positive; if not set, defaults to 1×1
-         *       so that build-only tests succeed without specifying resolution →
-         *       {@link IllegalArgumentException}</li>
-         * </ul>
-         * Derived values computed here (never recomputed during rendering):
-         * {@code pCenter = p0 + vTo*distance}, {@code pW = width/nX},
-         * {@code pH = height/nY}.
-         * </p>
+         * Validates all parameters, calculates helper fields, and returns a cloned Camera.
+         * Must follow the exact sequence defined in the project instructions.
          *
-         * @return new immutable {@link Camera}
-         * @throws MissingResourceException if location or direction was not set
-         * @throws IllegalArgumentException if any numeric parameter is non-positive
+         * @return a completed Camera clone
          */
         public Camera build() {
-            if (p0 == null) {
-                throw new MissingResourceException("p0", "Camera", "location");
+            checkResolution();
+            checkLocationAndDirection();
+            checkViewPlane();
+            try {
+                return (Camera) _camera.clone();
+            } catch (CloneNotSupportedException e) {
+                return null;
             }
-            if (vTo == null || vUp == null || vRight == null) {
-                throw new MissingResourceException("direction", "Camera", "vTo/vUp");
-            }
-            if (Util.isZero(width) || width < 0) {
-                throw new IllegalArgumentException("View-plane width must be positive");
-            }
-            if (Util.isZero(height) || height < 0) {
-                throw new IllegalArgumentException("View-plane height must be positive");
-            }
-            if (Util.isZero(distance) || distance < 0) {
-                throw new IllegalArgumentException("View-plane distance must be positive");
-            }
-            // Integer.MIN_VALUE means setResolution was never called; any other non-positive is illegal
-            if (nX != Integer.MIN_VALUE && nX <= 0) {
-                throw new IllegalArgumentException("Horizontal resolution must be positive");
-            }
-            if (nY != Integer.MIN_VALUE && nY <= 0) {
-                throw new IllegalArgumentException("Vertical resolution must be positive");
-            }
-            // Resolve defaults locally — never write back to builder fields,
-            // so this builder remains reusable for subsequent build() calls.
-            int resolvedNX = (nX == Integer.MIN_VALUE) ? 1 : nX;
-            int resolvedNY = (nY == Integer.MIN_VALUE) ? 1 : nY;
+        }
 
-            return new Camera(this, resolvedNX, resolvedNY);
+        // ================== VALIDATION METHODS ==================
+
+        /** Checks that resolution values are strictly positive. */
+        private void checkResolution() {
+            if (_camera._nX <= 0 || _camera._nY <= 0) {
+                throw new IllegalArgumentException("Resolution values must be strictly positive.");
+            }
+        }
+
+        /** Validates location, processes direction vectors, normalizes, and applies rotation. */
+        private void checkLocationAndDirection() {
+            // Check Location
+            if (_camera._p0 == null) {
+                throw new MissingResourceException("Missing camera location", "Camera", "p0");
+            }
+
+            // Check Direction existence
+            if (_bVTo == null && _bTarget == null) {
+                throw new MissingResourceException("Missing camera direction", "Camera", "vTo or target");
+            }
+
+            // Assign Default Up if missing
+            if (_bVUp == null) {
+                _bVUp = new Vector(0, 1, 0);
+            }
+
+            // Calculate vTo
+            if (_bVTo != null) {
+                _camera._vTo = _bVTo.normalize();
+            } else {
+                _camera._vTo = _bTarget.subtract(_camera._p0).normalize();
+            }
+
+            // Calculate vRight (Throws specific error if parallel)
+            try {
+                _camera._vRight = _camera._vTo.crossProduct(_bVUp).normalize();
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException("Camera vTo and vUp vectors cannot be parallel.", e);
+            }
+
+            // Calculate true orthogonal vUp
+            _camera._vUp = _camera._vRight.crossProduct(_camera._vTo).normalize();
+
+            // Apply Bonus Rotation if requested
+            if (!Util.isZero(_bAngleDegrees)) {
+                double cosA = Math.cos(Math.toRadians(_bAngleDegrees));
+                double sinA = Math.sin(Math.toRadians(_bAngleDegrees));
+
+                Vector newVUp;
+                if (Util.isZero(cosA)) newVUp = _camera._vRight.scale(sinA);
+                else if (Util.isZero(sinA)) newVUp = _camera._vUp.scale(cosA);
+                else newVUp = _camera._vUp.scale(cosA).add(_camera._vRight.scale(sinA));
+
+                Vector newVRight;
+                if (Util.isZero(cosA)) newVRight = _camera._vUp.scale(-sinA);
+                else if (Util.isZero(sinA)) newVRight = _camera._vRight.scale(cosA);
+                else newVRight = _camera._vRight.scale(cosA).add(_camera._vUp.scale(-sinA));
+
+                _camera._vUp = newVUp.normalize();
+                _camera._vRight = newVRight.normalize();
+            }
+        }
+
+        /** Validates view plane physical sizes and computes helper fields (center point, pixel sizes). */
+        private void checkViewPlane() {
+            if (Util.isZero(_camera._width) || _camera._width < 0) {
+                throw new IllegalArgumentException("View plane width must be positive.");
+            }
+            if (Util.isZero(_camera._height) || _camera._height < 0) {
+                throw new IllegalArgumentException("View plane height must be positive.");
+            }
+            if (Util.isZero(_camera._distance) || _camera._distance < 0) {
+                throw new IllegalArgumentException("View plane distance must be positive.");
+            }
+
+            // Calculate helper fields
+            _camera._pCenter = _camera._p0.add(_camera._vTo.scale(_camera._distance));
+            _camera._pW = _camera._width / _camera._nX;
+            _camera._pH = _camera._height / _camera._nY;
         }
     }
 }

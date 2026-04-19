@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * Represents a point in 3D Cartesian coordinates.
- * @author Dan Zilberstein
+ * @author adapted from Dan Zilberstein
  */
 public class Point {
     /** The zero point (0,0,0) */

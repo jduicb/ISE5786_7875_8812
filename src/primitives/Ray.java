@@ -35,10 +35,10 @@ public final class Ray {
     }
 
     /**
-     * Returns the normalized direction vector of the ray.
+     * getter for the direction vector of the ray.
      *
-     * @return ray direction
-     */
+     * @return Returns the normalized direction vector of the ray
+     * */
     public Vector direction() {
         return _direction;
     }
@@ -57,16 +57,22 @@ public final class Ray {
     }
 
     /**
-     * Returns the point head + t·direction on the ray.
-     * Works for any real t; returns the head if t is zero or on arithmetic error.
+     * this method returns the point on the ray at distance t from the head in the direction of the ray.
+     *  the purpose of this method is to calculate the point on the ray that is at a certain distance from the head,
+     *  which is useful for finding intersections with geometries and for other calculations in ray tracing.
      *
-     * @param t distance parameter along the ray
-     * @return the point at parameter t
+     * @param t represents the distance from the head along the ray direction. It can be positive (in the direction of the ray) or negative (opposite to the ray direction).
+     * @return returns the point on the ray at distance t from the head. If t is zero, it returns the head of the ray.
+     * If t is positive, it returns a point in the direction of the ray.
+     * If t is negative, it returns a point in the opposite direction of the ray.
      */
     public Point getPoint(double t) {
         try {
             return isZero(t) ? _head : _head.add(_direction.scale(t));
         } catch (Exception e) {
+            // this catch block is a safety net for any unexpected exceptions that might occur during the point calculation.
+            // for intance if t is a very large value that causes an overflow in the scaling operation,
+            // or if the head point is at an extreme coordinate that leads to numerical instability.
             return _head;
         }
     }

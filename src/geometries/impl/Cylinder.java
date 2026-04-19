@@ -96,7 +96,7 @@ public final class Cylinder extends Tube {
             }
         }
 
-        // Return null if no intersections found [cite: 230]
+        // Return null if no intersections found
         if (result == null) return null;
 
         // Sort by distance from ray head
