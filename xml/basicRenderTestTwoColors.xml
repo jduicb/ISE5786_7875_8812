@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene name="Two colors">
+
+    <background r="75" g="127" b="90"/>
+    <ambientLight r="255" g="191" b="191"/>
+
+    <geometries>
+
+        <sphere cx="0" cy="0" cz="-100" radius="50"/>
+
+        <!-- up-left triangle -->
+        <triangle>
+            <vertex x="-100" y="0"   z="-100"/>
+            <vertex x="0"    y="100" z="-100"/>
+            <vertex x="-100" y="100" z="-100"/>
+        </triangle>
+
+        <!-- down-left triangle -->
+        <triangle>
+            <vertex x="-100" y="0"    z="-100"/>
+            <vertex x="0"    y="-100" z="-100"/>
+            <vertex x="-100" y="-100" z="-100"/>
+        </triangle>
+
+        <!-- down-right triangle -->
+        <triangle>
+            <vertex x="100" y="0"    z="-100"/>
+            <vertex x="0"   y="-100" z="-100"/>
+            <vertex x="100" y="-100" z="-100"/>
+        </triangle>
+
+    </geometries>
+
+</scene>

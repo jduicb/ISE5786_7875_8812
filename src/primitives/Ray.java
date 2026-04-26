@@ -1,6 +1,7 @@
 package primitives;
 
 import static primitives.Util.isZero;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -75,6 +76,28 @@ public final class Ray {
             // or if the head point is at an extreme coordinate that leads to numerical instability.
             return _head;
         }
+    }
+
+    /**
+     * Finds the point in the list closest to the ray head.
+     *
+     * @param points list of candidate points; {@code null} is permitted
+     * @return the point from the list nearest to the ray head, or {@code null} if the list is {@code null}
+     */
+    public Point findClosestPoint(List<Point> points) {
+        if (points == null) return null;
+
+        Point closest = null;
+        double minDistSq = Double.POSITIVE_INFINITY;
+
+        for (Point p : points) {
+            double distSq = _head.distanceSquared(p);
+            if (distSq < minDistSq) {
+                minDistSq = distSq;
+                closest = p;
+            }
+        }
+        return closest;
     }
 
     @Override

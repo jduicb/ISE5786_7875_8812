@@ -2,10 +2,12 @@ package renderer;
 
 import java.util.MissingResourceException;
 
+import primitives.Color;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
 import primitives.Util;
+import scene.Scene;
 
 /**
  * Represents a pinhole camera in a 3D scene.
@@ -33,6 +35,10 @@ public class Camera implements Cloneable {
     private Point _pCenter;
     private double _pW;
     private double _pH;
+
+    // --- Rendering Fields ---
+    private ImageWriter _imageWriter;
+    private RayTracerBase _rayTracer;
 
     /**
      * Private default constructor.
@@ -70,6 +76,52 @@ public class Camera implements Cloneable {
         }
 
         return new Ray(_p0, pPixel.subtract(_p0));
+    }
+
+    /**
+     * Renders the entire image by casting a ray through every pixel.
+     * @return this camera
+     */
+    public Camera renderImage() {
+        for (int i = 0; i < _nY; i++)
+            for (int j = 0; j < _nX; j++)
+                castRay(j, i);
+        return this;
+    }
+
+    /**
+     * Overlays a grid on the current image at the given pixel interval.
+     * @param interval pixel spacing between grid lines
+     * @param color    grid line color
+     * @return this camera
+     */
+    public Camera printGrid(int interval, Color color) {
+        for (int i = 0; i < _nY; i++)
+            for (int j = 0; j < _nX; j++)
+                if (i % interval == 0 || j % interval == 0)
+                    _imageWriter.writePixel(j, i, color);
+        return this;
+    }
+
+    /**
+     * Writes the rendered image to a PNG file.
+     * @param fileName output file name (without extension)
+     * @return this camera
+     */
+    public Camera writeToImage(String fileName) {
+        _imageWriter.writeToImage(fileName);
+        return this;
+    }
+
+    /**
+     * Casts a ray through pixel (xIndex, yIndex), traces it, and writes the color.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     */
+    private void castRay(int xIndex, int yIndex) {
+        Ray ray = constructRay(xIndex, yIndex);
+        Color color = _rayTracer.traceRay(ray);
+        _imageWriter.writePixel(xIndex, yIndex, color);
     }
 
     // ================== BUILDER CLASS ==================
@@ -189,6 +241,9 @@ public class Camera implements Cloneable {
             checkResolution();
             checkLocationAndDirection();
             checkViewPlane();
+            if (_camera._rayTracer == null) {
+                setRayTracer(new Scene("default"), RayTracerType.SIMPLE);
+            }
             try {
                 return (Camera) _camera.clone();
             } catch (CloneNotSupportedException e) {
@@ -198,11 +253,26 @@ public class Camera implements Cloneable {
 
         // ================== VALIDATION METHODS ==================
 
-        /** Checks that resolution values are strictly positive. */
+        /**
+         * Sets the ray tracer strategy on the camera.
+         * @param scene the scene to trace
+         * @param type  the ray tracer type to use
+         * @return this builder
+         */
+        public Builder setRayTracer(Scene scene, RayTracerType type) {
+            _camera._rayTracer = switch (type) {
+                case SIMPLE -> new SimpleRayTracer(scene);
+                default -> throw new IllegalArgumentException("Unknown ray tracer type: " + type);
+            };
+            return this;
+        }
+
+        /** Checks that resolution values are strictly positive, then creates the ImageWriter. */
         private void checkResolution() {
             if (_camera._nX <= 0 || _camera._nY <= 0) {
                 throw new IllegalArgumentException("Resolution values must be strictly positive.");
             }
+            _camera._imageWriter = new ImageWriter(_camera._nX, _camera._nY);
         }
 
         /** Validates location, processes direction vectors, normalizes, and applies rotation. */

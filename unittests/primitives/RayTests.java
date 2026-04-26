@@ -2,6 +2,7 @@ package primitives;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -47,6 +48,37 @@ class RayTests {
       // BV1: t = 0 — must return ray head
       assertEquals(new Point(1, 2, 3), ray.getPoint(0),
                    "ERROR: getPoint(0) must return ray head");
+   }
+
+   /**
+    * Test method for {@link Ray#findClosestPoint(List)}.
+    */
+   @Test
+   void testFindClosestPoint() {
+      Ray ray = new Ray(new Point(0, 0, 0), new Vector(1, 0, 0));
+
+      // ============ Equivalence Partitions Tests ==============
+
+      // EP01: Closest point is in the middle of the list
+      assertEquals(new Point(1, 0, 0),
+            ray.findClosestPoint(List.of(new Point(3, 0, 0), new Point(1, 0, 0), new Point(5, 0, 0))),
+            "findClosestPoint: middle element should be returned");
+
+      // =============== Boundary Values Tests ==================
+
+      // BV01: null list → return null
+      assertNull(ray.findClosestPoint(null),
+            "findClosestPoint: null list should return null");
+
+      // BV02: Closest point is the first element
+      assertEquals(new Point(1, 0, 0),
+            ray.findClosestPoint(List.of(new Point(1, 0, 0), new Point(3, 0, 0), new Point(5, 0, 0))),
+            "findClosestPoint: first element should be returned");
+
+      // BV03: Closest point is the last element
+      assertEquals(new Point(1, 0, 0),
+            ray.findClosestPoint(List.of(new Point(5, 0, 0), new Point(3, 0, 0), new Point(1, 0, 0))),
+            "findClosestPoint: last element should be returned");
    }
 
    /**
