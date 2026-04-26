@@ -8,10 +8,18 @@ import primitives.Color;
  */
 class ImageWriterTests {
 
+	/** Initializes the test class */
+	ImageWriterTests() {}
+
+    /** Width of the test image in pixels */
     private static final int   IMAGE_WIDTH       = 800;
+    /** Height of the test image in pixels */
     private static final int   IMAGE_HEIGHT      = 500;
+    /** Grid spacing in pixels */
     private static final int   GRID_SIZE         = 50;
+    /** Color for grid lines */
     private static final Color GRID_COLOR        = new Color(255, 0, 0);
+    /** Background color for non-grid pixels */
     private static final Color BACKGROUND_COLOR  = new Color(0, 0, 255);
 
     /**

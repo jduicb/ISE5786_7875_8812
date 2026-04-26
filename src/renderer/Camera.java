@@ -19,25 +19,39 @@ import scene.Scene;
 public class Camera implements Cloneable {
 
     // ============ Camera Fields (Not final per instructions) ============
+    /** Camera location point in 3D space */
     private Point _p0;
+    /** Forward direction vector (normalized) */
     private Vector _vTo;
+    /** Up direction vector (normalized, orthogonal to vTo and vRight) */
     private Vector _vUp;
+    /** Right direction vector (normalized, orthogonal to vTo and vUp) */
     private Vector _vRight;
 
+    /** View plane width */
     private double _width;
+    /** View plane height */
     private double _height;
+    /** Distance from camera to view plane */
     private double _distance;
 
+    /** Number of horizontal pixels in the image */
     private int _nX = 1;
+    /** Number of vertical pixels in the image */
     private int _nY = 1;
 
     // --- Helper Fields ---
+    /** Center point of the view plane */
     private Point _pCenter;
+    /** Width of a single pixel on the view plane */
     private double _pW;
+    /** Height of a single pixel on the view plane */
     private double _pH;
 
     // --- Rendering Fields ---
+    /** Image writer for pixel output */
     private ImageWriter _imageWriter;
+    /** Ray tracer for computing pixel colors */
     private RayTracerBase _rayTracer;
 
     /**
@@ -127,7 +141,12 @@ public class Camera implements Cloneable {
     // ================== BUILDER CLASS ==================
 
     /**
-     * Builder class for Camera.
+     * Builder pattern for constructing immutable Camera instances.
+     * <p>
+     * The Builder holds a mutable Camera and collects direction inputs (vTo or target + vUp).
+     * The {@code build()} method validates all parameters, computes derived fields, and returns
+     * a cloned immutable Camera instance. The same Builder can call {@code build()} multiple times.
+     * </p>
      */
     public static class Builder {
 
@@ -135,10 +154,17 @@ public class Camera implements Cloneable {
         private final Camera _camera = new Camera();
 
         // --- Builder Helper Fields ---
+        /** Forward direction vector (provided via setDirection) */
         private Vector _bVTo;
+        /** Target point (provided via setDirection) */
         private Point _bTarget;
+        /** Up direction hint for Gram-Schmidt orthonormalization */
         private Vector _bVUp;
+        /** Rotation angle in degrees to apply during build */
         private double _bAngleDegrees = 0;
+
+        /** Initializes a new Camera builder with default values */
+        public Builder() {}
 
         /**
          * Sets the camera location.

@@ -19,6 +19,9 @@ import primitives.Vector;
  */
 class CameraIntegrationTests {
 
+	/** Initializes the test class */
+	CameraIntegrationTests() {}
+
 	/** Camera placed at the world origin. */
 	private static final Point LOCATION = Point.ZERO;
 	/** Camera looks down the −Z axis. */

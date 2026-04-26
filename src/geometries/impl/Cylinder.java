@@ -17,7 +17,9 @@ public final class Cylinder extends Tube {
     private final double _height;
 
     // Pre-calculated planes for the caps to satisfy memory constraints
+    /** Plane representing the bottom cap at the axis head */
     private final Plane _bottomCap;
+    /** Plane representing the top cap at the axis head + height direction */
     private final Plane _topCap;
     /**
      * Constructor with radius, axis ray and height.
