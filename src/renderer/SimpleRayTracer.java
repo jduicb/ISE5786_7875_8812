@@ -1,14 +1,12 @@
 package renderer;
 
+import geometries.api.Intersectable;
 import primitives.Color;
-import primitives.Point;
 import primitives.Ray;
 import scene.Scene;
 
-import java.util.List;
-
 /**
- * Basic ray tracer: returns ambient light color on any geometry hit,
+ * Basic ray tracer: returns ambient attenuation plus emission color on any geometry hit,
  * or the scene background color when no intersection is found.
  * <p>
  * Package-private: not part of the public API.
@@ -25,19 +23,21 @@ class SimpleRayTracer extends RayTracerBase {
 
     @Override
     Color traceRay(Ray ray) {
-        List<Point> intersections = _scene.geometries.findIntersections(ray);
-        if (intersections == null) return _scene.background;
+        var intersections = _scene.geometries.calcIntersections(ray);
+        if (intersections == null || intersections.isEmpty()) return _scene.background;
 
-        Point closestPoint = ray.findClosestPoint(intersections);
-        return calcColor(closestPoint);
+        var closest = ray.findClosestIntersection(intersections);
+        return closest == null ? _scene.background : calcColor(closest);
     }
 
     /**
-     * Returns the ambient light intensity for the given intersection point.
-     * @param intersection the closest intersection point
-     * @return ambient light color
+     * Returns ambient light attenuated by the material plus the geometry's emission color.
+     * @param intersection the closest intersection
+     * @return computed color
      */
-    private Color calcColor(Point intersection) {
-        return _scene.ambientLight.getIntensity();
+    private Color calcColor(Intersectable.Intersection intersection) {
+        return _scene.ambientLight.getIntensity()
+                .scale(intersection.material.kA)
+                .add(intersection.geometry.getEmission());
     }
 }

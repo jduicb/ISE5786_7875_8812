@@ -50,14 +50,14 @@ public final class Plane extends Geometry {
     }
 
     /**
-     * Returns the single point where the ray hits the plane, or null if the ray
-     * is parallel to the plane or the intersection is behind the ray origin.
+     * Returns the single intersection record where the ray hits the plane,
+     * or null if the ray is parallel to the plane or the intersection is behind the ray origin.
      *
      * @param ray the ray to intersect with
-     * @return a one-element list with the intersection point, or null
+     * @return a one-element list with the intersection record, or null
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
         double nv = _normal.dotProduct(ray.direction());
         if (isZero(nv)) return null; // ray parallel to plane
 
@@ -70,6 +70,6 @@ public final class Plane extends Geometry {
         }
 
         double t = alignZero(_normal.dotProduct(qMinusHead) / nv);
-        return t <= 0 ? null : List.of(ray.getPoint(t));
+        return t <= 0 ? null : List.of(new Intersection(this, ray.getPoint(t)));
     }
 }

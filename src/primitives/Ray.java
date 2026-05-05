@@ -3,6 +3,7 @@ package primitives;
 import static primitives.Util.isZero;
 import java.util.List;
 import java.util.Objects;
+import geometries.api.Intersectable;
 
 /**
  * Immutable class representing a ray in 3D Cartesian coordinates.
@@ -85,16 +86,33 @@ public final class Ray {
      * @return the point from the list nearest to the ray head, or {@code null} if the list is {@code null}
      */
     public Point findClosestPoint(List<Point> points) {
-        if (points == null) return null;
+        if (points == null || points.isEmpty()) return null;
 
-        Point closest = null;
+        var intersections = points.stream()
+                .map(point -> new Intersectable.Intersection(null, point))
+                .toList();
+
+        return findClosestIntersection(intersections).point;
+    }
+
+    /**
+     * Finds the intersection in the list whose point is closest to the ray head.
+     *
+     * @param intersections list of candidate intersections; {@code null} is permitted
+     * @return the intersection nearest to the ray head, or {@code null} if the list is {@code null}
+     */
+    public Intersectable.Intersection findClosestIntersection(
+            List<Intersectable.Intersection> intersections) {
+        if (intersections == null || intersections.isEmpty()) return null;
+
+        Intersectable.Intersection closest = null;
         double minDistSq = Double.POSITIVE_INFINITY;
 
-        for (Point p : points) {
-            double distSq = _head.distanceSquared(p);
+        for (var hit : intersections) {
+            double distSq = _head.distanceSquared(hit.point);
             if (distSq < minDistSq) {
                 minDistSq = distSq;
-                closest = p;
+                closest = hit;
             }
         }
         return closest;

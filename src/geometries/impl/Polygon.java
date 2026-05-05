@@ -62,7 +62,11 @@ public class Polygon extends Geometry {
         // Cross product of consecutive edges determines orientation.
         // All edge pairs must produce the same sign relative to the normal,
         // otherwise the polygon is concave or vertices are unordered.
-        boolean positive = edge1.crossProduct(edge2).dotProduct(n) > 0;
+        double orientation = Util.alignZero(edge1.crossProduct(edge2).dotProduct(n));
+        if (Util.isZero(orientation))
+            throw new IllegalArgumentException("All vertices must be ordered and the polygon must be convex");
+
+        boolean positive = orientation > 0;
         for (var i = 1; i < _size; ++i) {
             // Test that the point is in the same plane as calculated originally
             if (!isZero(vertices[i].subtract(vertices[0]).dotProduct(n)))
@@ -70,7 +74,8 @@ public class Polygon extends Geometry {
             // Same sign against the normal for every edge pair => ordered, convex polygon.
             edge1 = edge2;
             edge2 = vertices[i].subtract(vertices[i - 1]);
-            if (positive != (edge1.crossProduct(edge2).dotProduct(n) > 0))
+            orientation = Util.alignZero(edge1.crossProduct(edge2).dotProduct(n));
+            if (Util.isZero(orientation) || positive != (orientation > 0))
                 throw new IllegalArgumentException("All vertices must be ordered and the polygon must be convex");
         }
     }
@@ -79,13 +84,13 @@ public class Polygon extends Geometry {
     public Vector getNormal(Point point) { return _plane.getNormal(point); }
 
     /**
-     * Finds all intersection points between this polygon and a given ray.
+     * Finds all intersection records between this polygon and a given ray.
      *
      * @param ray the ray to intersect with
-     * @return list of intersection points, or {@code null} if there are none
+     * @return list of intersection records, or {@code null} if there are none
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
         // 1. Check if the ray intersects the plane the polygon sits on.
         List<Point> planeIntersections = _plane.findIntersections(ray);
         if (planeIntersections == null) {
@@ -138,6 +143,7 @@ public class Polygon extends Geometry {
             }
         }
 
-        // 4. If it survived the whole loop, the point is strictly inside the polygon.
-        return planeIntersections;
-    }}
+        // 4. Point is strictly inside — return this polygon as the hit geometry
+        return List.of(new Intersection(this, planeIntersections.getFirst()));
+    }
+}

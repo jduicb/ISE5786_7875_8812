@@ -3,7 +3,6 @@ package geometries.impl;
 import java.util.ArrayList;
 import java.util.List;
 import geometries.api.Intersectable;
-import primitives.Point;
 import primitives.Ray;
 
 /**
@@ -40,17 +39,17 @@ public class Geometries extends Intersectable {
     }
 
     /**
-     * Collects all intersection points of the ray with every geometry in the collection.
+     * Collects all intersection records of the ray with every geometry in the collection.
      * The accumulator list is created only when the first hit is found.
      *
      * @param ray the ray to intersect with
-     * @return list of all intersection points from all geometries, or null if none
+     * @return list of all intersection records from all geometries, or null if none
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
-        List<Point> result = null;
+    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
+        List<Intersection> result = null;
         for (Intersectable geometry : geometries) {
-            List<Point> hits = geometry.findIntersections(ray);
+            List<Intersection> hits = geometry.calcIntersections(ray);
             if (hits != null) {
                 if (result == null) result = new ArrayList<>(hits);
                 else result.addAll(hits);

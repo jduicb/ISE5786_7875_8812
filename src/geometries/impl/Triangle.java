@@ -24,14 +24,14 @@ public class Triangle extends Polygon {
     }
 
     /**
-     * Returns the intersection point of the ray with the triangle, or null if
+     * Returns the intersection record of the ray with the triangle, or null if
      * the ray misses the plane, hits an edge or vertex, or lands outside the triangle.
      *
      * @param ray the ray to intersect with
-     * @return a one-element list with the intersection point, or null
+     * @return a one-element list with the intersection record, or null
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
         // Möller–Trumbore algorithm
 
         // 1. Change these from Vector to Point
@@ -84,6 +84,6 @@ public class Triangle extends Polygon {
             return null;
         }
 
-        return List.of(ray.getPoint(tParam));
+        return List.of(new Intersection(this, ray.getPoint(tParam)));
     }
 }

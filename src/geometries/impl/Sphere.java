@@ -32,20 +32,20 @@ public class Sphere extends RadialGeometry {
     }
 
     /**
-     * Returns the intersection points of the ray with the sphere.
+     * Returns the intersection records of the ray with the sphere.
      * Tangent hits are excluded. Results are sorted closer-first when two points exist.
      *
      * @param ray the ray to intersect with
-     * @return list with one or two intersection points, or null if the ray misses
+     * @return list with one or two intersection records, or null if the ray misses
      */
     @Override
-    public List<Point> findIntersections(Ray ray) {
+    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
         Vector u;
         try {
             u = _center.subtract(ray.head());
         } catch (IllegalArgumentException e) {
             // ray starts exactly at center — one intersection at t = radius
-            return List.of(ray.getPoint(_radius));
+            return List.of(new Intersection(this, ray.getPoint(_radius)));
         }
 
         double tm = alignZero(u.dotProduct(ray.direction()));
@@ -60,7 +60,8 @@ public class Sphere extends RadialGeometry {
 
         double t1 = alignZero(tm - th);
         return t1 <= 0
-                ? List.of(ray.getPoint(t2))
-                : List.of(ray.getPoint(t1), ray.getPoint(t2));
+                ? List.of(new Intersection(this, ray.getPoint(t2)))
+                : List.of(new Intersection(this, ray.getPoint(t1)),
+                          new Intersection(this, ray.getPoint(t2)));
     }
 }
