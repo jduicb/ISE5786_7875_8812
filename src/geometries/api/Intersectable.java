@@ -42,13 +42,12 @@ public abstract class Intersectable {
         public boolean equals(Object obj) {
             return this == obj || obj instanceof Intersection other
                     && geometry == other.geometry
-                    && Objects.equals(point, other.point)
-                    && Objects.equals(material.kA, other.material.kA);
+                    && Objects.equals(point, other.point);
         }
 
         @Override
         public int hashCode() {
-            return 31 * System.identityHashCode(geometry) + Objects.hash(point, material.kA);
+            return Objects.hash(System.identityHashCode(geometry), point);
         }
 
         @Override

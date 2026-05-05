@@ -14,6 +14,7 @@ public class Material {
     * @return this material
     */
    public Material setKA(Double3 kA) {
+      if (kA == null) throw new IllegalArgumentException("kA cannot be null");
       this.kA = kA;
       return this;
    }

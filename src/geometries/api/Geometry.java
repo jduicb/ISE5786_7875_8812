@@ -52,6 +52,7 @@ public abstract class Geometry extends Intersectable {
      * @return this geometry
      */
     public Geometry setMaterial(Material material) {
+        if (material == null) throw new IllegalArgumentException("Material cannot be null");
         _material = material;
         return this;
     }

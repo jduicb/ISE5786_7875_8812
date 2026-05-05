@@ -41,3 +41,7 @@ images/
 /שלב 2 - תשפו.pdf
 /doc/stage3-requirements .md
 /doc/stage3-waves .md
+
+### Generated / local tool config ###
+doc/
+.claude/

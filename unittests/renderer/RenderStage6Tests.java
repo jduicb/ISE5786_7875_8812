@@ -5,13 +5,14 @@ import static java.awt.Color.GREEN;
 import static java.awt.Color.RED;
 import static java.awt.Color.WHITE;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import geometries.impl.Sphere;
 import geometries.impl.Triangle;
 import lighting.AmbientLight;
 import primitives.Color;
+import primitives.Double3;
+import primitives.Material;
 import primitives.Point;
 import primitives.Vector;
 import scene.Scene;
@@ -91,19 +92,25 @@ class RenderStage6Tests {
     * bodies and render it into a png image with a grid
     */
    @Test
-   @Disabled("To be updated and enabled by students")
    void testRenderAmbientColor() {
-      Scene scene = new Scene("Ambient colors"); // TODO by students
+      Scene scene = new Scene("Ambient colors")
+              .setAmbientLight(new AmbientLight(new Color(WHITE)));
       scene.geometries //
               .add(// center
-                      new Sphere(O, RADIUS), // TODO by students
+                      new Sphere(O, RADIUS)
+                              .setMaterial(new Material().setKA(new Double3(0.4))),
                       // up left
-                      new Triangle(P_LM, P_MT, P_LT), // TODO by students
+                      new Triangle(P_LM, P_MT, P_LT)
+                              .setEmission(new Color(GREEN))
+                              .setMaterial(new Material().setKA(new Double3(0, 0.8, 0))),
                       // down left
-                      new Triangle(P_LM, P_MB, P_LB), // TODO by students
+                      new Triangle(P_LM, P_MB, P_LB)
+                              .setEmission(new Color(RED))
+                              .setMaterial(new Material().setKA(new Double3(0.8, 0, 0))),
                       // down right
-                      new Triangle(P_RM, P_MB, P_RB) // TODO by students
-              );// TODO by students
+                      new Triangle(P_RM, P_MB, P_RB)
+                              .setEmission(new Color(BLUE))
+                              .setMaterial(new Material().setKA(new Double3(0, 0, 0.8))));
       createImage(scene, "ambient render test");
    }
 }
