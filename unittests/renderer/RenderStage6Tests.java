@@ -47,6 +47,7 @@ class RenderStage6Tests {
    /** Sphere radius */
    private static final double RADIUS     = 50D;
 
+   /** Image resolution (pixels per side) used by the rendered tests. */
    private static int          RESOLUTION = 1000;
 
    /**
