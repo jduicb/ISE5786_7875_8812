@@ -69,14 +69,7 @@ public final class Ray {
      * If t is negative, it returns a point in the opposite direction of the ray.
      */
     public Point getPoint(double t) {
-        try {
-            return isZero(t) ? _head : _head.add(_direction.scale(t));
-        } catch (Exception e) {
-            // this catch block is a safety net for any unexpected exceptions that might occur during the point calculation.
-            // for intance if t is a very large value that causes an overflow in the scaling operation,
-            // or if the head point is at an extreme coordinate that leads to numerical instability.
-            return _head;
-        }
+        return isZero(t) ? _head : _head.add(_direction.scale(t));
     }
 
     /**
