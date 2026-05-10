@@ -19,7 +19,7 @@ public abstract class Intersectable {
     /**
      * Bundles a hit geometry with its intersection point.
      */
-    public static class Intersection {
+    public static final class Intersection {
         /** The geometry that was hit. */
         public final Geometry geometry;
         /** The point where the ray hit the geometry. */
