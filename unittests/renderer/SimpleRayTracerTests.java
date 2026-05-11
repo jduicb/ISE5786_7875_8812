@@ -2,8 +2,10 @@ package renderer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
+import geometries.api.Geometry;
 import geometries.impl.Sphere;
 import lighting.AmbientLight;
 import primitives.Color;
@@ -56,5 +58,40 @@ class SimpleRayTracerTests {
       assertEquals(new Color(1, 2, 3),
          rayTracer.traceRay(new Ray(Point.ZERO, new Vector(0, 1, 0))),
          "traceRay should return background when nothing is hit");
+   }
+
+   /**
+    * Verifies that a hit rejected by preprocessing contributes no color.
+    */
+   @Test
+   void testTraceRayReturnsBlackWhenPreprocessRejectsIntersection() {
+      Scene scene = new Scene("Preprocess rejection")
+         .setAmbientLight(new AmbientLight(new Color(100, 100, 100)));
+
+      scene.geometries.add(
+         new OrthogonalNormalGeometry()
+            .setEmission(new Color(10, 20, 30))
+            .setMaterial(new Material().setKA(1d)));
+
+      SimpleRayTracer rayTracer = new SimpleRayTracer(scene);
+
+      assertEquals(Color.BLACK,
+         rayTracer.traceRay(new Ray(Point.ZERO, new Vector(0, 0, -1))),
+         "traceRay should return black when preprocessIntersection rejects the hit");
+   }
+
+   /**
+    * Test geometry whose normal is orthogonal to the tested ray direction.
+    */
+   private static final class OrthogonalNormalGeometry extends Geometry {
+      @Override
+      public Vector getNormal(Point point) {
+         return Vector.AXIS_X;
+      }
+
+      @Override
+      protected List<Intersection> calcIntersectionsHelper(Ray ray) {
+         return List.of(new Intersection(this, ray.getPoint(1)));
+      }
    }
 }

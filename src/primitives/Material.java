@@ -8,6 +8,15 @@ public class Material {
    /** Ambient attenuation coefficient. */
    public Double3 kA = Double3.ONE;
 
+   /** Diffuse attenuation coefficient. */
+   public Double3 kD = Double3.ZERO;
+
+   /** Specular attenuation coefficient. */
+   public Double3 kS = Double3.ZERO;
+
+   /** Shininess exponent for specular highlights. */
+   public int nShininess = 0;
+
    /**
     * Sets the ambient attenuation coefficient.
     * @param kA the RGB attenuation coefficient
@@ -26,6 +35,56 @@ public class Material {
     */
    public Material setKA(double kA) {
       this.kA = new Double3(kA);
+      return this;
+   }
+
+   /**
+    * Sets the diffuse attenuation coefficient.
+    * @param kD the RGB diffuse coefficient
+    * @return this material
+    */
+   public Material setKD(Double3 kD) {
+      this.kD = kD;
+      return this;
+   }
+
+   /**
+    * Sets the same diffuse coefficient on all RGB channels.
+    * @param kD the scalar diffuse coefficient
+    * @return this material
+    */
+   public Material setKD(double kD) {
+      this.kD = new Double3(kD);
+      return this;
+   }
+
+   /**
+    * Sets the specular attenuation coefficient.
+    * @param kS the RGB specular coefficient
+    * @return this material
+    */
+   public Material setKS(Double3 kS) {
+      this.kS = kS;
+      return this;
+   }
+
+   /**
+    * Sets the same specular coefficient on all RGB channels.
+    * @param kS the scalar specular coefficient
+    * @return this material
+    */
+   public Material setKS(double kS) {
+      this.kS = new Double3(kS);
+      return this;
+   }
+
+   /**
+    * Sets the shininess exponent.
+    * @param nShininess the shininess exponent
+    * @return this material
+    */
+   public Material setShininess(int nShininess) {
+      this.nShininess = nShininess;
       return this;
    }
 }

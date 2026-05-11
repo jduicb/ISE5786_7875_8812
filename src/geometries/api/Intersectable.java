@@ -2,9 +2,11 @@ package geometries.api;
 
 import java.util.List;
 import java.util.Objects;
+import lighting.LightSource;
 import primitives.Material;
 import primitives.Point;
 import primitives.Ray;
+import primitives.Vector;
 
 /**
  * Common abstract base for all intersectable geometric objects.
@@ -26,6 +28,20 @@ public abstract class Intersectable {
         public final Point point;
         /** Cached material of the hit geometry. */
         public final Material material;
+
+        /** Cached surface normal at the intersection point. */
+        public Vector normal;
+        /** Cached ray direction at the intersection point. */
+        public Vector v;
+        /** Cached dot product of ray direction and surface normal. */
+        public double vNormal;
+
+        /** The light source being evaluated in the current shading pass. */
+        public LightSource light;
+        /** Cached direction from this light to the intersection point. */
+        public Vector l;
+        /** Cached dot product of light direction and surface normal. */
+        public double lNormal;
 
         /**
          * Constructs an intersection record.

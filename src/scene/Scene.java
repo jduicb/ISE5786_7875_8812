@@ -2,7 +2,10 @@ package scene;
 
 import geometries.impl.Geometries;
 import lighting.AmbientLight;
+import lighting.LightSource;
 import primitives.Color;
+import java.util.LinkedList;
+import java.util.List;
 
 /**
  * Passive data structure representing a 3D scene.
@@ -22,6 +25,9 @@ public class Scene {
 
     /** Scene geometries (default: empty collection). */
     public Geometries geometries = new Geometries();
+
+    /** All positional/directional light sources in the scene. */
+    public List<LightSource> lights = new LinkedList<>();
 
     /**
      * Constructs a scene with the given name.
@@ -58,6 +64,16 @@ public class Scene {
      */
     public Scene setGeometries(Geometries geometries) {
         this.geometries = geometries;
+        return this;
+    }
+
+    /**
+     * Replaces the light sources list.
+     * @param lights the new list of light sources
+     * @return this scene
+     */
+    public Scene setLights(List<LightSource> lights) {
+        this.lights = lights;
         return this;
     }
 }
