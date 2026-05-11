@@ -18,6 +18,11 @@ public class Material {
    public int nShininess = 0;
 
    /**
+    * Default constructor with standard material coefficients.
+    */
+   public Material() {}
+
+   /**
     * Sets the ambient attenuation coefficient.
     * @param kA the RGB attenuation coefficient
     * @return this material

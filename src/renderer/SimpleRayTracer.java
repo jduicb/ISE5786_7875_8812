@@ -51,6 +51,8 @@ class SimpleRayTracer extends RayTracerBase {
 
     /**
      * Caches ray direction, surface normal, and their dot product on the intersection.
+     * @param intersection the intersection to preprocess
+     * @param v            the ray direction
      * @return false when the ray is tangent to the surface (vNormal == 0)
      */
     private boolean preprocessIntersection(Intersectable.Intersection intersection, Vector v) {
@@ -62,6 +64,8 @@ class SimpleRayTracer extends RayTracerBase {
 
     /**
      * Caches the light source, its direction to the hit point, and their dot product with the normal.
+     * @param intersection the preprocessed intersection
+     * @param light        the light source currently being evaluated
      * @return true when the light is on the same side of the surface as the viewer
      */
     private boolean preprocessLightSource(Intersectable.Intersection intersection, LightSource light) {

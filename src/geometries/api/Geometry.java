@@ -16,6 +16,11 @@ public abstract class Geometry extends Intersectable {
     private Material _material = new Material();
 
     /**
+     * Default constructor for geometric shapes.
+     */
+    protected Geometry() {}
+
+    /**
      * Returns the emission color of this geometry.
      * @return emission color
      */
