@@ -2,7 +2,7 @@
 
 פרויקט קורס ב־Java למימוש מדורג של מנוע רינדור מבוסס Ray Tracing.
 
-כרגע הריפו כבר כולל לא רק primitives וגיאומטריות, אלא גם מצלמה עם Builder, טעינת סצנות מ־XML/JSON, מנגנון רינדור בסיסי, כתיבה לקובץ תמונה, בדיקות יחידה ו־Javadoc מוכן.
+כרגע הריפו כבר כולל לא רק primitives וגיאומטריות, אלא גם מצלמה עם Builder, טעינת סצנות מ־XML/JSON, תאורת Phong מקומית, מקורות אור שונים, כתיבה לקובץ תמונה, בדיקות יחידה ו־Javadoc מוכן.
 
 ## מה יש בפרויקט היום
 
@@ -10,17 +10,18 @@
 | --- | --- | --- |
 | `primitives` | `Point`, `Vector`, `Ray`, `Double3`, `Color`, `Util` | כולל עזרי דיוק מספרי |
 | `geometries` | `Sphere`, `Plane`, `Triangle`, `Polygon`, `Tube`, `Cylinder`, `Geometries` | כולל `getNormal` ו־`findIntersections` |
-| `renderer` | `Camera`, `Camera.Builder`, `RayTracerBase`, `SimpleRayTracer`, `ImageWriter` | רינדור תמונה מלאה וכתיבת PNG |
+| `renderer` | `Camera`, `Camera.Builder`, `RayTracerBase`, `SimpleRayTracer`, `ImageWriter` | רינדור תמונה מלאה עם ambient, emission, diffuse ו־specular |
 | `scene` | `Scene`, `SceneLoader` | טעינת סצנות מ־XML ו־JSON |
-| `lighting` | `AmbientLight` | בשלב זה התאורה בשימוש היא תאורת סביבה |
-| `unittests` | בדיקות JUnit 5 | בדיקות ל־primitives, גיאומטריות, מצלמה ורינדור |
+| `lighting` | `AmbientLight`, `DirectionalLight`, `PointLight`, `SpotLight`, `LightSource` | תאורת סביבה, תאורה כיוונית, נקודתית וספוט עם דעיכת מרחק |
+| `unittests` | בדיקות JUnit 5 | בדיקות ל־primitives, גיאומטריות, תאורה, מצלמה ורינדור |
 | `doc` | Javadoc | קיים כבר בריפו |
 
 ## מצב נוכחי ומגבלות ידועות
 
 - מסלול הרינדור הפעיל הוא `RayTracerType.SIMPLE`.
-- `SimpleRayTracer` מחזיר כרגע את צבע תאורת הסביבה עבור הפגיעה הקרובה ביותר, או את צבע הרקע אם אין חיתוך.
+- `SimpleRayTracer` מחשב תאורה מקומית לפי Phong: תאורת סביבה, emission, diffuse ו־specular מכל מקורות האור בסצנה.
 - `SceneLoader` תומך כרגע בטעינת `sphere` ו־`triangle` בלבד מתוך קבצי XML/JSON.
+- טעינת מקורות אור מתוך XML/JSON עדיין לא ממומשת; מקורות אור נוספים כרגע בקוד או בטסטים.
 - enum בשם `GRID` כבר קיים, אבל אינו ממומש עדיין ב־builder.
 - אין בפרויקט כרגע `Maven` או `Gradle`; העבודה מתבצעת ישירות מתוך `IntelliJ IDEA`.
 
@@ -31,7 +32,7 @@ src/
   geometries/
     api/        Geometry, Intersectable
     impl/       Sphere, Plane, Triangle, Polygon, Tube, Cylinder, Geometries
-  lighting/     AmbientLight
+  lighting/     AmbientLight, DirectionalLight, PointLight, SpotLight, LightSource
   primitives/   Point, Vector, Ray, Double3, Color, Util
   renderer/     Camera, ImageWriter, RayTracerBase, SimpleRayTracer, RayTracerType
   scene/        Scene, SceneLoader
@@ -39,6 +40,7 @@ src/
 
 unittests/
   geometries/
+  lighting/
   primitives/
   renderer/
 
@@ -68,6 +70,12 @@ images/         פלטי PNG שנוצרים בזמן ריצה
   - `testBasicRenderTwoColors`
   - `testBasicRenderXml`
   - `testBasicRenderJson`
+
+### בדיקות תאורה של שלב 7
+
+- קודם מריצים את `unittests/lighting/LightSourceTests.java` כדי לוודא את המתמטיקה של `getL(Point)` ו־`getIntensity(Point)`.
+- אחר כך מריצים את `unittests/renderer/LightsTests.java` כדי לייצר תמונות תאורה עם מקור אור יחיד ועם כמה מקורות אור יחד.
+- הטסטים `trianglesMultipleLights` ו־`sphereMultipleLights` יוצרים תמונות עם `DirectionalLight`, `PointLight` ו־`SpotLight` בצבעים, מיקומים וכיוונים שונים.
 
 ## דוגמת שימוש מהירה
 
@@ -181,22 +189,28 @@ Scene scene = SceneLoader.fromJson("fileNameWithoutExtension");
 - השוואות `double` מתבצעות דרך `Util.isZero` ו־`Util.alignZero`.
 - `Camera` נבנית דרך `Builder` בלבד.
 - אפשר לבצע סיבוב מצלמה דרך `rotate(double angleDegrees)` סביב ציר הראייה.
+- `PointLight` ו־`SpotLight` מחזירים `getL(Point)` ככיוון ממקור האור אל נקודת הפגיעה; נקודה זהה למיקום האור יוצרת וקטור אפס ולכן זורקת חריגה.
+- `SpotLight` מכפיל את העוצמה לפי זווית הקרן, ו־`setNarrowBeam(int)` מחדד את האלומה.
 
 ## קבצים שימושיים להתחלה
 
 - `src/renderer/Camera.java` - לוגיקת המצלמה, ה־Builder והרינדור
 - `src/scene/SceneLoader.java` - טעינת סצנות מ־XML/JSON
 - `src/renderer/SimpleRayTracer.java` - אסטרטגיית הרינדור הנוכחית
+- `src/lighting/PointLight.java` ו־`src/lighting/SpotLight.java` - חישובי כיוון, דעיכה ואלומת ספוט
+- `unittests/lighting/LightSourceTests.java` - בדיקות יחידה ישירות למקורות האור
+- `unittests/renderer/LightsTests.java` - בדיקות רינדור לתאורה מקומית ומקורות אור מרובים
 - `unittests/renderer/RenderTests.java` - דוגמאות end-to-end
 - `doc/index.html` - תיעוד API מוכן
 
 ## כיווני המשך טבעיים
 
-- הרחבת `SimpleRayTracer` לתאורה מקומית, חומרים, צללים והחזרות
+- הרחבת `SimpleRayTracer` לצללים, שקיפות, השתקפויות ורקורסיה
 - הוספת תמיכה לעוד גופים בתוך `SceneLoader`
+- הוספת טעינת מקורות אור וחומרים מתוך XML/JSON
 - מימוש `RayTracerType.GRID`
 - הוספת תרחישי רינדור עשירים יותר ובדיקות השוואת תמונה
 
 ## תגי הגשה
 
-`PR03`, `PR04`
+`PR03`, `PR04`, `PR07`
