@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene name="Sphere Narrow SpotLight">
+
+    <background r="0" g="0" b="0"/>
+    <ambientLight r="38" g="38" b="38"/>
+
+    <lights>
+        <spotLight r="800" g="500" b="0"
+                   px="-50" py="-50" pz="25"
+                   dx="1" dy="1" dz="-0.5"
+                   kC="1" kL="0.001" kQ="0.00004"
+                   narrowBeam="10" />
+    </lights>
+
+    <geometries>
+        <sphere cx="0" cy="0" cz="-50" radius="50"
+                r="0" g="0" b="128"
+                kD="0.5" kS="0.5" nShininess="301" />
+    </geometries>
+
+</scene>

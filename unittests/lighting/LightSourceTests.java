@@ -63,15 +63,38 @@ class LightSourceTests {
       PointLight light = new PointLight(
          new Color(300, 300, 300),
          Point.ZERO)
-         .setKC(1)
-         .setKL(0.1)
-         .setKQ(0.01);
+         .setKc(1)
+         .setKl(0.1)
+         .setKq(0.01);
 
       assertEquals(new Color(100, 100, 100),
          light.getIntensity(new Point(10, 0, 0)),
          "Point light intensity should be divided by kC + kL*d + kQ*d^2");
    }
+   /**
+    * Verifies that the narrow-beam spotlight focuses the light correctly
+    * using the power exponent on the directional projection.
+    */
+   @Test
+   void testSpotLightNarrowBeam() {
+      // 1. Create a spotlight with a narrow beam factor of 2
+      SpotLight narrowLight = new SpotLight(
+              new Color(100, 100, 100),
+              Point.ZERO,
+              new Vector(0, 1, 1)) // Direction is 45 degrees up-right
+              .setNarrowBeam(2);   // Exponent = 2
 
+      // 2. Pick a point straight up (Vector 0, 1, 0).
+      // The angle between (0,1,1) and (0,1,0) yields a cosine of ~0.707 (which is 1/sqrt(2))
+      // Standard spotlight would multiply intensity by 0.707.
+      // Narrow-beam (power of 2) should multiply by (0.707)^2 = 0.5.
+
+      Color expectedIntensity = new Color(50, 50, 50); // 100 * 0.5
+
+      assertEquals(expectedIntensity,
+              narrowLight.getIntensity(new Point(0, 10, 0)),
+              "Narrow-beam spotlight should attenuate intensity by projection^narrowBeam");
+   }
    /**
     * Verifies the point light boundary case at the light position.
     */

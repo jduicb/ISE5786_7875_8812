@@ -44,7 +44,6 @@ public class SpotLight extends PointLight {
      * @param kC the constant term
      * @return this light (fluent)
      */
-    @Override
     public SpotLight setKC(double kC) {
         return setKc(kC);
     }
@@ -65,7 +64,7 @@ public class SpotLight extends PointLight {
      * @param kL the linear term
      * @return this light (fluent)
      */
-    @Override
+
     public SpotLight setKL(double kL) {
         return setKl(kL);
     }
@@ -75,7 +74,6 @@ public class SpotLight extends PointLight {
      * @param kQ the quadratic term
      * @return this light (fluent)
      */
-    @Override
     public SpotLight setKq(double kQ) {
         super.setKq(kQ);
         return this;
@@ -86,7 +84,6 @@ public class SpotLight extends PointLight {
      * @param kQ the quadratic term
      * @return this light (fluent)
      */
-    @Override
     public SpotLight setKQ(double kQ) {
         return setKq(kQ);
     }

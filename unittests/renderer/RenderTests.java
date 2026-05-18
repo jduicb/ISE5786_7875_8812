@@ -9,8 +9,10 @@ import geometries.impl.Triangle;
 import lighting.AmbientLight;
 import primitives.Color;
 import primitives.Point;
+import primitives.Vector;
 import scene.Scene;
 import scene.SceneLoader;
+import parser.SceneXmlParser;
 
 /**
  * End-to-end rendering tests.
@@ -147,5 +149,25 @@ class RenderTests {
       renderSceneJSON(baseCameraBuilder(), "basicRenderTestTwoColors") //
          .printGrid(100, new Color(YELLOW)) //
          .writeToImage("render test json");
+   }
+
+   @Test
+   public void testSphereSpotSharpXML() {
+      // 1. Delegate the parsing to your dedicated class
+      Scene scene = parser.SceneXmlParser.parse("xml/sphereSpotSharp.xml");
+
+      // 2. Build the camera
+      Camera camera = Camera.getBuilder()
+              .setRayTracer(scene, RayTracerType.SIMPLE)
+              .setLocation(new Point(0, 0, 1000))
+              .setDirection(Point.ZERO, Vector.AXIS_Y)
+              .setVpSize(150, 150)
+              .setVpDistance(1000)
+              .setResolution(500, 500)
+              .build();
+
+      // 3. Render and save
+      camera.renderImage()
+              .writeToImage("xmlSphereSpotSharp");
    }
 }

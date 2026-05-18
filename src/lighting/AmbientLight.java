@@ -1,6 +1,7 @@
 package lighting;
 
 import primitives.Color;
+import primitives.Double3;
 
 /**
  * Represents ambient light — a constant, directionless illumination
@@ -8,27 +9,25 @@ import primitives.Color;
  * <p>
  * Immutable.
  */
-public class AmbientLight {
+public class AmbientLight extends Light {
 
     /** Represents no ambient light. */
-    public static final AmbientLight NONE = new AmbientLight(Color.BLACK);
-
-    /** The ambient light color/intensity. */
-    private final Color _intensity;
+    public static final AmbientLight NONE = new AmbientLight(Color.BLACK, Double3.ZERO);
 
     /**
-     * Constructs an ambient light with the given color intensity.
-     * @param intensity the ambient light color
+     * Constructs an ambient light with the given color and attenuation factor.
+     * @param iA the original illumination color (IA)
+     * @param kA the attenuation factor (kA)
      */
-    public AmbientLight(Color intensity) {
-        this._intensity = intensity;
+    public AmbientLight(Color iA, Double3 kA) {
+        super(iA.scale(kA));
     }
 
     /**
-     * Returns the ambient light intensity.
-     * @return the ambient light color
+     * Constructs an ambient light directly with a given intensity (Stage 5 compatibility).
+     * @param intensity the pre-scaled ambient light color
      */
-    public Color getIntensity() {
-        return _intensity;
+    public AmbientLight(Color intensity) {
+        super(intensity);
     }
 }

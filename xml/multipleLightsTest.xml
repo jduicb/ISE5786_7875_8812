@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene name="Multiple Lights Test">
+
+    <background r="10" g="10" b="20"/>
+    <ambientLight r="20" g="20" b="20"/>
+
+    <lights>
+        <directionalLight r="0" g="0" b="150" dx="-1" dy="0" dz="0" />
+
+        <pointLight r="255" g="0" b="0" px="30" py="30" pz="-30" kC="1" kL="0.05" kQ="0.01" />
+
+        <spotLight r="0" g="255" b="0" px="0" py="100" pz="-50" dx="0" dy="-1" dz="0" kC="1" kL="0.01" kQ="0.001" narrowBeam="5" />
+    </lights>
+
+    <geometries>
+        <sphere cx="0" cy="0" cz="-50" radius="40"
+                r="20" g="20" b="20"
+                kA="1.0" kD="0.5" kS="0.5" nShininess="300" />
+
+    </geometries>
+
+</scene>
