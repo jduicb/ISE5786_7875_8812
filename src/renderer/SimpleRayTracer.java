@@ -10,12 +10,23 @@ import primitives.Ray;
 import primitives.Vector;
 import scene.Scene;
 
+/**
+ * Simple recursive ray tracer that computes local lighting, shadows,
+ * transparency, and reflection effects for a scene.
+ */
 class SimpleRayTracer extends RayTracerBase {
 
+    /** Maximum recursion depth for global effects. */
     private static final int MAX_CALC_COLOR_LEVEL = 10;
+    /** Minimum contribution coefficient below which recursion stops. */
     private static final double MIN_CALC_COLOR_K = 0.001;
+    /** Initial full-strength contribution coefficient. */
     private static final Double3 INITIAL_K = Double3.ONE;
 
+    /**
+     * Constructs a simple ray tracer for the given scene.
+     * @param scene the scene to trace
+     */
     SimpleRayTracer(Scene scene) {
         super(scene);
     }
@@ -34,11 +45,24 @@ class SimpleRayTracer extends RayTracerBase {
                 .add(_scene.ambientLight.getIntensity().scale(closest.material.kA));
     }
 
+    /**
+     * Calculates the color contribution at an intersection.
+     * @param intersection the intersection being shaded
+     * @param level remaining recursion depth
+     * @param k accumulated contribution coefficient
+     * @return the computed color
+     */
     private Color calcColor(Intersectable.Intersection intersection, int level, Double3 k) {
         Color color = calcLocalEffects(intersection, k);
         return level == 1 ? color : color.add(calcGlobalEffects(intersection, level, k));
     }
 
+    /**
+     * Calculates diffuse and specular local lighting at an intersection.
+     * @param intersection the intersection being shaded
+     * @param k accumulated contribution coefficient
+     * @return local lighting color
+     */
     private Color calcLocalEffects(Intersectable.Intersection intersection, Double3 k) {
         Color color = intersection.geometry.getEmission();
         for (LightSource lightSource : _scene.lights) {
@@ -56,6 +80,13 @@ class SimpleRayTracer extends RayTracerBase {
         return color;
     }
 
+    /**
+     * Calculates reflection and transparency global effects.
+     * @param intersection the intersection being shaded
+     * @param level remaining recursion depth
+     * @param k accumulated contribution coefficient
+     * @return global effects color
+     */
     private Color calcGlobalEffects(Intersectable.Intersection intersection, int level, Double3 k) {
         Color result = Color.BLACK;
         Double3 kR = intersection.material.kR;
@@ -70,6 +101,14 @@ class SimpleRayTracer extends RayTracerBase {
         return result;
     }
 
+    /**
+     * Calculates one recursive global effect along a secondary ray.
+     * @param ray secondary ray
+     * @param level remaining recursion depth
+     * @param k accumulated contribution coefficient
+     * @param kx effect coefficient
+     * @return color contribution of the secondary ray
+     */
     private Color calcGlobalEffect(Ray ray, int level, Double3 k, Double3 kx) {
         Double3 nextK = k.product(kx);
         if (nextK.isLowerThan(MIN_CALC_COLOR_K)) return Color.BLACK;
@@ -85,15 +124,20 @@ class SimpleRayTracer extends RayTracerBase {
         return calcColor(closest, level - 1, nextK).scale(kx);
     }
 
+    /**
+     * Calculates transparency attenuation between an intersection and a light.
+     * @param intersection the shaded intersection
+     * @param light the tested light source
+     * @param maxDistance maximum distance to the light source
+     * @return accumulated transparency coefficient
+     */
     private Double3 transparency(Intersectable.Intersection intersection, LightSource light, double maxDistance) {
         Ray shadowRay = new Ray(intersection.point, light.getL(intersection.point).scale(-1), intersection.normal);
         var hits = _scene.geometries.calcIntersections(shadowRay, maxDistance);
         if (hits == null) return Double3.ONE;
 
         Double3 kTr = Double3.ONE;
-        java.util.Set<geometries.api.Geometry> seenGeometries = new java.util.HashSet<>();
         for (var hit : hits) {
-            if (!seenGeometries.add(hit.geometry)) continue;
             kTr = kTr.product(hit.material.kT);
             if (kTr.isLowerThan(MIN_CALC_COLOR_K)) return Double3.ZERO;
         }
@@ -102,7 +146,12 @@ class SimpleRayTracer extends RayTracerBase {
 
     // --- Helper Methods ---
 
-    // Returns false when the ray is tangent to the surface (vNormal == 0)
+    /**
+     * Prepares cached intersection data for shading.
+     * @param intersection the intersection to prepare
+     * @param v ray direction at the intersection
+     * @return false when the ray is tangent to the surface
+     */
     private boolean preprocessIntersection(Intersectable.Intersection intersection, Vector v) {
         intersection.v = v;
         intersection.normal = intersection.geometry.getNormal(intersection.point);
@@ -110,6 +159,12 @@ class SimpleRayTracer extends RayTracerBase {
         return intersection.vNormal != 0;
     }
 
+    /**
+     * Prepares cached light data for local shading.
+     * @param intersection the intersection to prepare
+     * @param light light source to evaluate
+     * @return true if the light and view are on the same side of the surface
+     */
     private boolean preprocessLightSource(Intersectable.Intersection intersection, LightSource light) {
         if (light == null) return false;
 
@@ -122,10 +177,20 @@ class SimpleRayTracer extends RayTracerBase {
         return intersection.lNormal * intersection.vNormal > 0;
     }
 
+    /**
+     * Calculates the diffuse coefficient for the current light.
+     * @param intersection the intersection being shaded
+     * @return diffuse coefficient
+     */
     private Double3 calcDiffuse(Intersectable.Intersection intersection) {
         return intersection.material.kD.scale(Math.abs(intersection.lNormal));
     }
 
+    /**
+     * Calculates the specular coefficient for the current light.
+     * @param intersection the intersection being shaded
+     * @return specular coefficient
+     */
     private Double3 calcSpecular(Intersectable.Intersection intersection) {
         Vector r = intersection.l
                 .subtract(intersection.normal.scale(2 * intersection.lNormal))
@@ -139,12 +204,22 @@ class SimpleRayTracer extends RayTracerBase {
                 Math.pow(minusVR, intersection.material.nShininess)
         );
     }
+    /**
+     * Constructs a reflected ray from an intersection.
+     * @param intersection the source intersection
+     * @return reflection ray
+     */
     private Ray constructReflectionRay(Intersectable.Intersection intersection) {
         Vector v = intersection.v;
         Vector n = intersection.normal;
         return new Ray(intersection.point, v.subtract(n.scale(2 * v.dotProduct(n))), n);
     }
 
+    /**
+     * Constructs a transparency ray from an intersection.
+     * @param intersection the source intersection
+     * @return transparency ray
+     */
     private Ray constructTransparencyRay(Intersectable.Intersection intersection) {
         return new Ray(intersection.point, intersection.v, intersection.normal);
     }

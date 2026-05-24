@@ -151,6 +151,7 @@ class RenderTests {
          .writeToImage("render test json");
    }
 
+   /** Produces a render from the XML scene that uses a sharp spotlight. */
    @Test
    public void testSphereSpotSharpXML() {
       // 1. Delegate the parsing to your dedicated class

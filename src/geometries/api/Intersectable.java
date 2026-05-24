@@ -13,7 +13,7 @@ import primitives.Vector;
  * All geometric shapes that support ray intersection must extend this class.
  * <p>
  * Uses the NVI (Non-Virtual Interface) pattern: public methods delegate to
- * the protected {@link #calcIntersectionsHelper(Ray)} which subclasses override.
+ * the protected {@link #calcIntersectionsHelper(Ray, double)} which subclasses override.
  * </p>
  */
 public abstract class Intersectable {
@@ -92,7 +92,7 @@ public abstract class Intersectable {
 
     /**
      * Finds all intersections of a ray with the geometries (no distance limit).
-     * * @param ray the intersecting ray
+     * @param ray the intersecting ray
      * @return a list of intersections
      */
     public final List<Intersection> calcIntersections(Ray ray) {
@@ -101,7 +101,7 @@ public abstract class Intersectable {
 
     /**
      * Finds all intersections of a ray with the geometries up to a maximum distance.
-     * * @param ray the intersecting ray
+     * @param ray the intersecting ray
      * @param maxDistance the maximum distance to check for intersections
      * @return a list of intersections
      */
@@ -111,7 +111,7 @@ public abstract class Intersectable {
 
     /**
      * Helper method to be implemented by specific geometries.
-     * * @param ray the intersecting ray
+     * @param ray the intersecting ray
      * @param maxDistance the maximum distance to check for intersections
      * @return a list of intersections
      */

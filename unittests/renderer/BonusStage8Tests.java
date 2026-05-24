@@ -77,7 +77,10 @@ class BonusStage8Tests {
                 25);
     }
 
-    /** Builds the shared rich scene used by all bonus camera angles. */
+    /**
+     * Builds the shared rich scene used by all bonus camera angles.
+     * @return the configured bonus scene
+     */
     private static Scene createBonusScene() {
         Scene scene = new Scene("Stage 8 bonus complex scene")
                 .setBackground(new Color(8, 10, 18))
@@ -154,7 +157,15 @@ class BonusStage8Tests {
         return scene;
     }
 
-    /** Renders the bonus scene from a single camera setup. */
+    /**
+     * Renders the bonus scene from a single camera setup.
+     * @param fileName output image file name without extension
+     * @param location camera location
+     * @param target point the camera looks at
+     * @param vpSize square view-plane size
+     * @param vpDistance distance from camera to view plane
+     * @param rotationDegrees camera rotation angle in degrees
+     */
     private static void renderBonusScene(
             String fileName,
             Point location,

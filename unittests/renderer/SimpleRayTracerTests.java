@@ -103,6 +103,24 @@ class SimpleRayTracerTests {
    }
 
    /**
+    * Verifies that shadow intersections beyond the light source are ignored.
+    */
+   @Test
+   void testShadowCasterBehindLightIsIgnored() {
+      Scene scene = new Scene("Shadow caster behind light");
+      scene.geometries.add(
+            new LitReceiverGeometry().setMaterial(new Material().setKD(1d)),
+            new BehindLightShadowGeometry());
+      scene.lights.add(new PointLight(new Color(100, 100, 100), new Point(0, 0, 1)));
+
+      SimpleRayTracer rayTracer = new SimpleRayTracer(scene);
+
+      assertEquals(new Color(100, 100, 100),
+            rayTracer.traceRay(new Ray(Point.ZERO, new Vector(0, 0, -1))),
+            "A geometry behind the light source should not shadow the lit point");
+   }
+
+   /**
     * Test geometry whose normal is orthogonal to the tested ray direction.
     */
    private static final class OrthogonalNormalGeometry extends Geometry {
@@ -165,6 +183,26 @@ class SimpleRayTracerTests {
                ? List.of(
                      new Intersectable.Intersection(this, ray.getPoint(t1)),
                      new Intersectable.Intersection(this, ray.getPoint(t2)))
+               : null;
+      }
+   }
+
+   /**
+    * Test geometry whose only shadow hit is behind the light source.
+    */
+   private static final class BehindLightShadowGeometry extends Geometry {
+      @Override
+      public Vector getNormal(Point point) {
+         return Vector.AXIS_Z;
+      }
+
+      @Override
+      protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+         if (!ray.direction().equals(Vector.AXIS_Z)) return null;
+
+         double t = 3.0;
+         return alignZero(t - maxDistance) <= 0
+               ? List.of(new Intersectable.Intersection(this, ray.getPoint(t)))
                : null;
       }
    }

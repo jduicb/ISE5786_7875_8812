@@ -167,17 +167,41 @@ class SphereTests {
       Sphere sphere = new Sphere(new Point(3, 0, 0), 1d);
       Ray ray = new Ray(Point.ZERO, Vector.AXIS_X);
 
+      // Q1: maxDistance before the first intersection - no points
       assertNull(sphere.calcIntersections(ray, 1.5), ERROR_COUNT);
 
+      // Q2: maxDistance exactly on the first intersection - include first point
       var result = sphere.calcIntersections(ray, 2d);
       assertNotNull(result, ERROR_COUNT);
       assertEquals(1, result.size(), ERROR_COUNT);
       assertEquals(new Point(2, 0, 0), result.get(0).point, ERROR_POINTS);
 
+      // Q3: maxDistance between the two intersections - include first point only
+      result = sphere.calcIntersections(ray, 3d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(2, 0, 0), result.get(0).point, ERROR_POINTS);
+
+      // Q4: maxDistance exactly on the second intersection - include both points
       result = sphere.calcIntersections(ray, 4d);
       assertNotNull(result, ERROR_COUNT);
       assertEquals(2, result.size(), ERROR_COUNT);
       assertEquals(List.of(new Point(2, 0, 0), new Point(4, 0, 0)),
             result.stream().map(hit -> hit.point).toList(), ERROR_POINTS);
+
+      // Q5: maxDistance after both intersections - include both points
+      result = sphere.calcIntersections(ray, 5d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(2, result.size(), ERROR_COUNT);
+      assertEquals(List.of(new Point(2, 0, 0), new Point(4, 0, 0)),
+            result.stream().map(hit -> hit.point).toList(), ERROR_POINTS);
+
+      // Q6: ray starts at the sphere center - the single exit point is filtered
+      Sphere centeredSphere = new Sphere(Point.ZERO, 1d);
+      assertNull(centeredSphere.calcIntersections(new Ray(Point.ZERO, Vector.AXIS_X), 0.5), ERROR_COUNT);
+      result = centeredSphere.calcIntersections(new Ray(Point.ZERO, Vector.AXIS_X), 1d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(1, 0, 0), result.get(0).point, ERROR_POINTS);
    }
 }

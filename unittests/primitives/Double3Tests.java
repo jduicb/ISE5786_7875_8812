@@ -21,6 +21,8 @@ class Double3Tests {
    void testIsGreaterThanScalarWhenAnyChannelIsAboveThreshold() {
       assertTrue(new Double3(0.002, 0, 0).isGreaterThan(0.001),
             "A single channel above the threshold should be considered significant");
+      assertTrue(new Double3(0.001, 0, 0).isGreaterThan(0.001),
+            "A channel equal to the threshold should be the exact inverse of isLowerThan");
       assertFalse(new Double3(0.0002, 0.0003, 0.0004).isGreaterThan(0.001),
             "No channel above the threshold should be considered insignificant");
    }
@@ -33,7 +35,9 @@ class Double3Tests {
    void testIsGreaterThanTriadWhenAnyChannelIsAboveThreshold() {
       assertTrue(new Double3(0.1, 0.2, 0.5).isGreaterThan(new Double3(0.2, 0.2, 0.4)),
             "A single channel above the matching threshold should be significant");
-      assertFalse(new Double3(0.1, 0.2, 0.3).isGreaterThan(new Double3(0.2, 0.2, 0.4)),
+      assertTrue(new Double3(0.1, 0.2, 0.4).isGreaterThan(new Double3(0.2, 0.2, 0.4)),
+            "A channel equal to its matching threshold should be the exact inverse of isLowerThan");
+      assertFalse(new Double3(0.1, 0.19, 0.3).isGreaterThan(new Double3(0.2, 0.2, 0.4)),
             "No channel above the matching threshold should be insignificant");
    }
 }

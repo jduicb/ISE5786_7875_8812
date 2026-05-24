@@ -79,25 +79,45 @@ public class Material {
       return this;
    }
 
-    public Material setKR(Double3 kR) {
-       this.kR = kR;
-       return this;
-    }
+   /**
+    * Sets the reflection coefficient.
+    * @param kR the RGB reflection coefficient
+    * @return this material
+    */
+   public Material setKR(Double3 kR) {
+      this.kR = kR;
+      return this;
+   }
 
-    public Material setKR(double kR) {
-       this.kR = new Double3(kR);
-       return this;
-    }
+   /**
+    * Sets the same reflection coefficient on all RGB channels.
+    * @param kR the scalar reflection coefficient
+    * @return this material
+    */
+   public Material setKR(double kR) {
+      this.kR = new Double3(kR);
+      return this;
+   }
 
-    public Material setKT(Double3 kT) {
-       this.kT = kT;
-       return this;
-    }
+   /**
+    * Sets the transparency coefficient.
+    * @param kT the RGB transparency coefficient
+    * @return this material
+    */
+   public Material setKT(Double3 kT) {
+      this.kT = kT;
+      return this;
+   }
 
-    public Material setKT(double kT) {
-       this.kT = new Double3(kT);
-       return this;
-    }
+   /**
+    * Sets the same transparency coefficient on all RGB channels.
+    * @param kT the scalar transparency coefficient
+    * @return this material
+    */
+   public Material setKT(double kT) {
+      this.kT = new Double3(kT);
+      return this;
+   }
 
    /**
     * Sets the same specular coefficient on all RGB channels.

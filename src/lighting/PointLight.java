@@ -21,21 +21,41 @@ public class PointLight extends Light implements LightSource {
     /** Quadratic attenuation coefficient (default 0). */
     private double _kQ = 0;
 
+    /**
+     * Constructs a point light at the given position.
+     * @param intensity base light intensity
+     * @param position light source position
+     */
     public PointLight(Color intensity, Point position) {
         super(intensity);
         _position = position;
     }
 
+    /**
+     * Sets the constant attenuation coefficient.
+     * @param kC constant attenuation coefficient
+     * @return this light
+     */
     public PointLight setKc(double kC) {
         this._kC = kC;
         return this;
     }
 
+    /**
+     * Sets the linear attenuation coefficient.
+     * @param kL linear attenuation coefficient
+     * @return this light
+     */
     public PointLight setKl(double kL) {
         this._kL = kL;
         return this;
     }
 
+    /**
+     * Sets the quadratic attenuation coefficient.
+     * @param kQ quadratic attenuation coefficient
+     * @return this light
+     */
     public PointLight setKq(double kQ) {
         this._kQ = kQ;
         return this;

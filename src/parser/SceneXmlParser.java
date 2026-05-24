@@ -77,6 +77,11 @@ public class SceneXmlParser {
         }
     }
 
+    /**
+     * Parses geometry elements from the XML document into the scene.
+     * @param doc XML document to read
+     * @param scene scene that receives parsed geometries
+     */
     private static void parseGeometries(Document doc, Scene scene) {
         // Parse Spheres
         NodeList spheres = doc.getElementsByTagName("sphere");
@@ -95,6 +100,11 @@ public class SceneXmlParser {
         // ... Triangle parsing logic (you can add this based on your exact XML triangle structure) ...
     }
 
+    /**
+     * Applies emission and material attributes from an XML element to a geometry.
+     * @param geom geometry to update
+     * @param el XML element containing geometry attributes
+     */
     private static void applyGeometryProperties(geometries.api.Geometry geom, Element el) {
         // Apply Emission Color if present
         if (!el.getAttribute("r").isEmpty() && !el.getAttribute("g").isEmpty() && !el.getAttribute("b").isEmpty()) {
@@ -114,6 +124,11 @@ public class SceneXmlParser {
         geom.setMaterial(material);
     }
 
+    /**
+     * Parses light elements from the XML document into the scene.
+     * @param doc XML document to read
+     * @param scene scene that receives parsed lights
+     */
     private static void parseLights(Document doc, Scene scene) {
         // Parse Spot Lights
         NodeList spotLights = doc.getElementsByTagName("spotLight");
