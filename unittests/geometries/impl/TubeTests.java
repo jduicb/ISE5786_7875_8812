@@ -269,4 +269,24 @@ class TubeTests {
       // BV93: Ray is exactly on the axis pointing backwards (0 points)
       assertNull(tube.findIntersections(new Ray(new Point(0, 0, 5), new Vector(0, 0, -1))), "Axis backwards");
    }
+
+   /** Tests maxDistance filtering for tube intersections. */
+   @Test
+   void testMaxDistance() {
+      Tube tube = new Tube(1d, new Ray(Point.ZERO, Vector.AXIS_Z));
+      Ray ray = new Ray(new Point(-2, 0, 0), Vector.AXIS_X);
+
+      assertNull(tube.calcIntersections(ray, 0.5), "Tube hit beyond maxDistance should be ignored");
+
+      var result = tube.calcIntersections(ray, 1d);
+      assertNotNull(result, "Tube hit exactly at maxDistance should be included");
+      assertEquals(1, result.size(), "Wrong number of points");
+      assertEquals(new Point(-1, 0, 0), result.get(0).point, "Wrong point");
+
+      result = tube.calcIntersections(ray, 3d);
+      assertNotNull(result, "Tube hits within maxDistance should be included");
+      assertEquals(2, result.size(), "Wrong number of points");
+      assertEquals(List.of(new Point(-1, 0, 0), new Point(1, 0, 0)),
+              result.stream().map(hit -> hit.point).toList(), "Wrong points");
+   }
 }

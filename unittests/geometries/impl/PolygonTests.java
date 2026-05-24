@@ -2,6 +2,7 @@ package geometries.impl;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -156,5 +157,24 @@ class PolygonTests {
       // BV03: Ray intersects on the continuous line of an edge, but outside the polygon
       Ray rayOnEdgeContinuation = new Ray(new Point(2, 3, 0), new Vector(0, 0, 1));
       assertNull(poly.findIntersections(rayOnEdgeContinuation), "Ray crosses on edge continuation");
+   }
+
+   /** Tests maxDistance filtering for polygon intersections. */
+   @Test
+   void testMaxDistance() {
+      Polygon poly = new Polygon(
+              new Point(0, 0, 2),
+              new Point(2, 0, 2),
+              new Point(2, 2, 2),
+              new Point(0, 2, 2)
+      );
+      Ray ray = new Ray(new Point(1, 1, 0), Vector.AXIS_Z);
+
+      assertNull(poly.calcIntersections(ray, 1.5), ERROR_POLYGON);
+
+      var result = poly.calcIntersections(ray, 2d);
+      assertNotNull(result, ERROR_POLYGON);
+      assertEquals(1, result.size(), ERROR_POLYGON);
+      assertEquals(new Point(1, 1, 2), result.get(0).point, ERROR_POLYGON);
    }
 }

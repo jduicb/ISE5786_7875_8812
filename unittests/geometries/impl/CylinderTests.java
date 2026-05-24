@@ -9,8 +9,6 @@ import primitives.Ray;
 import primitives.Vector;
 
 import java.util.List;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Unit tests for class {@link Cylinder}.
@@ -196,5 +194,49 @@ class CylinderTests {
 
         // BV42: Tangent to the top cap edge (0 points)
         assertNull(cylinder.findIntersections(new Ray(new Point(2, 0, 2), new Vector(-1, 1, 0))));
+    }
+
+    /** Tests maxDistance filtering for cylinder cap intersections. */
+    @Test
+    void testMaxDistance() {
+        Cylinder cylinder = new Cylinder(1d, new Ray(Point.ZERO, Vector.AXIS_Z), 2d);
+        Ray ray = new Ray(new Point(0, 0.5, -1), Vector.AXIS_Z);
+
+        assertNull(cylinder.calcIntersections(ray, 0.5), "Cylinder cap beyond maxDistance should be ignored");
+
+        var result = cylinder.calcIntersections(ray, 1d);
+        assertNotNull(result, "Cylinder cap exactly at maxDistance should be included");
+        assertEquals(1, result.size(), "Wrong number of points");
+        assertEquals(new Point(0, 0.5, 0), result.get(0).point, "Wrong point");
+
+        result = cylinder.calcIntersections(ray, 3d);
+        assertNotNull(result, "Cylinder caps within maxDistance should be included");
+        assertEquals(2, result.size(), "Wrong number of points");
+        assertEquals(List.of(new Point(0, 0.5, 0), new Point(0, 0.5, 2)),
+                result.stream().map(hit -> hit.point).toList(), "Wrong points");
+    }
+
+    /** Boundary points where caps meet the lateral surface are valid non-tangent intersections. */
+    @Test
+    void testRimIntersectionsIncludedWithoutDuplicates() {
+        Cylinder cylinder = new Cylinder(1d, new Ray(Point.ZERO, Vector.AXIS_Z), 2d);
+        Ray ray = new Ray(new Point(2, 0, -1), new Vector(-1, 0, 1));
+
+        var result = cylinder.calcIntersections(ray);
+
+        assertNotNull(result, "Ray crossing through cylinder rims should return points");
+        assertEquals(2, result.size(), "Rim points should be included once each");
+        assertEquals(List.of(new Point(1, 0, 0), new Point(-1, 0, 2)),
+                result.stream().map(hit -> hit.point).toList(), "Wrong rim points");
+    }
+
+    /** A ray lying on the lateral surface is treated as tangent, not as cap intersections. */
+    @Test
+    void testRayOnLateralSurfaceIsTangent() {
+        Cylinder cylinder = new Cylinder(1d, new Ray(Point.ZERO, Vector.AXIS_Z), 2d);
+        Ray ray = new Ray(new Point(1, 0, -1), Vector.AXIS_Z);
+
+        assertNull(cylinder.calcIntersections(ray),
+                "Ray lying on the lateral surface should be treated as tangent");
     }
 }

@@ -160,4 +160,24 @@ class SphereTests {
             new Ray(new Point(2, 0.5, 0), new Vector(1, 0, 0)));
       assertEquals(1, result.size(), ERROR_COUNT);
    }
+
+   /** Tests maxDistance filtering for sphere intersections. */
+   @Test
+   void testMaxDistance() {
+      Sphere sphere = new Sphere(new Point(3, 0, 0), 1d);
+      Ray ray = new Ray(Point.ZERO, Vector.AXIS_X);
+
+      assertNull(sphere.calcIntersections(ray, 1.5), ERROR_COUNT);
+
+      var result = sphere.calcIntersections(ray, 2d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(2, 0, 0), result.get(0).point, ERROR_POINTS);
+
+      result = sphere.calcIntersections(ray, 4d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(2, result.size(), ERROR_COUNT);
+      assertEquals(List.of(new Point(2, 0, 0), new Point(4, 0, 0)),
+            result.stream().map(hit -> hit.point).toList(), ERROR_POINTS);
+   }
 }

@@ -7,8 +7,10 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import geometries.api.Geometry;
+import geometries.api.Intersectable;
 import geometries.impl.Sphere;
 import lighting.AmbientLight;
+import lighting.PointLight;
 import primitives.Color;
 import primitives.Double3;
 import primitives.Material;
@@ -82,6 +84,25 @@ class SimpleRayTracerTests {
    }
 
    /**
+    * Verifies that each transparent hit on a shadow ray contributes attenuation,
+    * even when the same geometry is intersected more than once.
+    */
+   @Test
+   void testTransparentShadowCountsRepeatedHitsOnSameGeometry() {
+      Scene scene = new Scene("Repeated transparent shadow hits");
+      scene.geometries.add(
+            new LitReceiverGeometry().setMaterial(new Material().setKD(1d)),
+            new RepeatedTransparentShadowGeometry().setMaterial(new Material().setKT(0.5)));
+      scene.lights.add(new PointLight(new Color(100, 100, 100), new Point(0, 0, 1)));
+
+      SimpleRayTracer rayTracer = new SimpleRayTracer(scene);
+
+      assertEquals(new Color(25, 25, 25),
+            rayTracer.traceRay(new Ray(Point.ZERO, new Vector(0, 0, -1))),
+            "Two transparent shadow hits with kT=0.5 should attenuate light to 25%");
+   }
+
+   /**
     * Test geometry whose normal is orthogonal to the tested ray direction.
     */
    private static final class OrthogonalNormalGeometry extends Geometry {
@@ -102,6 +123,49 @@ class SimpleRayTracerTests {
 
          // If the intersection is further than the light source, return null
          return null;
+      }
+   }
+
+   /**
+    * Test geometry that receives direct light at a fixed point.
+    */
+   private static final class LitReceiverGeometry extends Geometry {
+      @Override
+      public Vector getNormal(Point point) {
+         return new Vector(0, 0, -1);
+      }
+
+      @Override
+      protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+         if (!ray.direction().equals(new Vector(0, 0, -1))) return null;
+
+         double t = 1;
+         return alignZero(t - maxDistance) <= 0
+               ? List.of(new Intersectable.Intersection(this, ray.getPoint(t)))
+               : null;
+      }
+   }
+
+   /**
+    * Test geometry that intersects the same shadow ray twice.
+    */
+   private static final class RepeatedTransparentShadowGeometry extends Geometry {
+      @Override
+      public Vector getNormal(Point point) {
+         return Vector.AXIS_Z;
+      }
+
+      @Override
+      protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+         if (!ray.direction().equals(Vector.AXIS_Z)) return null;
+
+         double t1 = 0.5;
+         double t2 = 1.0;
+         return alignZero(t2 - maxDistance) <= 0
+               ? List.of(
+                     new Intersectable.Intersection(this, ray.getPoint(t1)),
+                     new Intersectable.Intersection(this, ray.getPoint(t2)))
+               : null;
       }
    }
 }

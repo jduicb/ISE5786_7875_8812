@@ -177,4 +177,18 @@ class PlaneTests {
       assertNull(plane.findIntersections(
             new Ray(new Point(1, 0, 0), new Vector(1, 1, 0))), ERROR_COUNT);
    }
+
+   /** Tests maxDistance filtering for plane intersections. */
+   @Test
+   void testMaxDistance() {
+      Plane plane = new Plane(new Point(2, 0, 0), Vector.AXIS_X);
+      Ray ray = new Ray(Point.ZERO, Vector.AXIS_X);
+
+      assertNull(plane.calcIntersections(ray, 1.5), ERROR_COUNT);
+
+      var result = plane.calcIntersections(ray, 2d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(2, 0, 0), result.get(0).point, ERROR_POINT);
+   }
 }

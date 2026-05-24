@@ -74,4 +74,23 @@ class GeometriesTests {
       assertNotNull(result, ERROR_COUNT);
       assertEquals(4, result.size(), ERROR_COUNT);
    }
+
+   /** Tests that maxDistance is forwarded to each geometry in the collection. */
+   @Test
+   void testMaxDistance() {
+      Geometries geometries = new Geometries(
+            new Sphere(new Point(3, 0, 0), 1d),
+            new Plane(new Point(4, 0, 0), Vector.AXIS_X)
+      );
+      Ray ray = new Ray(Point.ZERO, Vector.AXIS_X);
+
+      var result = geometries.calcIntersections(ray, 2d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(2, 0, 0), result.get(0).point, ERROR_COUNT);
+
+      result = geometries.calcIntersections(ray, 4d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(3, result.size(), ERROR_COUNT);
+   }
 }

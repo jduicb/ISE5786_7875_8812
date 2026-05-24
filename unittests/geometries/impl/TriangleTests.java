@@ -152,4 +152,17 @@ class TriangleTests {
       assertNull(T_INT.findIntersections(
             new Ray(new Point(2, 1, 2), new Vector(0, 0, -1))), ERROR_COUNT);
    }
+
+   /** Tests maxDistance filtering for Triangle through its Polygon implementation. */
+   @Test
+   void testMaxDistance() {
+      Ray ray = new Ray(new Point(0, 0.5, 2), new Vector(0, 0, -1));
+
+      assertNull(T_INT.calcIntersections(ray, 1.5), ERROR_COUNT);
+
+      var result = T_INT.calcIntersections(ray, 2d);
+      assertNotNull(result, ERROR_COUNT);
+      assertEquals(1, result.size(), ERROR_COUNT);
+      assertEquals(new Point(0, 0.5, 0), result.get(0).point, ERROR_POINT);
+   }
 }
