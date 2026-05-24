@@ -4,6 +4,8 @@ import primitives.Color;
 import primitives.Point;
 import primitives.Vector;
 
+import static primitives.Util.alignZero;
+
 /**
  * Spot light — a {@link PointLight} with a preferred direction.
  * Intensity is multiplied by {@code max(0, direction · L)}, so only points
@@ -11,17 +13,22 @@ import primitives.Vector;
  */
 public class SpotLight extends PointLight {
 
-    /** Normalized direction of the spot cone axis. */
+    /**
+     * Normalized direction of the spot cone axis.
+     */
     private final Vector _direction;
 
-    /** Spotlight beam exponent. Higher values create a narrower beam. */
+    /**
+     * Spotlight beam exponent. Higher values create a narrower beam.
+     */
     private int _narrowBeam = 1;
 
     /**
      * Constructs a spot light at the given position pointing in the given direction.
-     * @param intensity  the light color/intensity
-     * @param position   the position of the light source
-     * @param direction  the cone axis direction (will be normalized)
+     *
+     * @param intensity the light color/intensity
+     * @param position  the position of the light source
+     * @param direction the cone axis direction (will be normalized)
      */
     public SpotLight(Color intensity, Point position, Vector direction) {
         super(intensity, position);
@@ -30,6 +37,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the constant attenuation coefficient.
+     *
      * @param kC the constant term
      * @return this light (fluent)
      */
@@ -41,6 +49,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the constant attenuation coefficient.
+     *
      * @param kC the constant term
      * @return this light (fluent)
      */
@@ -50,6 +59,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the linear attenuation coefficient.
+     *
      * @param kL the linear term
      * @return this light (fluent)
      */
@@ -61,6 +71,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the linear attenuation coefficient.
+     *
      * @param kL the linear term
      * @return this light (fluent)
      */
@@ -71,6 +82,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the quadratic attenuation coefficient.
+     *
      * @param kQ the quadratic term
      * @return this light (fluent)
      */
@@ -81,6 +93,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the quadratic attenuation coefficient.
+     *
      * @param kQ the quadratic term
      * @return this light (fluent)
      */
@@ -90,6 +103,7 @@ public class SpotLight extends PointLight {
 
     /**
      * Sets the spotlight beam exponent.
+     *
      * @param narrowBeam the exponent used to narrow the spotlight beam
      * @return this light (fluent)
      */
@@ -98,15 +112,15 @@ public class SpotLight extends PointLight {
         return this;
     }
 
-    /**
-     * Returns the attenuated and direction-weighted intensity at point {@code p}.
-     * Points outside the forward hemisphere receive no contribution (factor clamped to 0).
-     * @param p the point being illuminated
-     * @return scaled color
-     */
     @Override
     public Color getIntensity(Point p) {
-        double factor = Math.max(0, _direction.dotProduct(getL(p)));
-        return super.getIntensity(p).scale(Math.pow(factor, _narrowBeam));
+        Vector L = getL(p);
+        double cos = alignZero(_direction.dotProduct(L));
+        if (cos <= 0) return Color.BLACK;
+
+        // ✅ Use _narrowBeam (defaults to 1 = natural spotlight falloff)
+        double angularAttenuation = Math.pow(cos, _narrowBeam);
+
+        return super.getIntensity(p).scale(angularAttenuation);
     }
 }

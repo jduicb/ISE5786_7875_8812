@@ -1,5 +1,8 @@
 package geometries.impl;
 
+import geometries.api.Intersectable;
+import geometries.api.Intersectable.Intersection;
+
 import primitives.Point;
 import primitives.Ray;
 import primitives.Util;
@@ -50,39 +53,39 @@ public final class Cylinder extends Tube {
     }
 
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
-        List<Intersection> result = null;
+    protected List<Intersectable.Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+        List<Intersectable.Intersection> result = null;
 
         // 1. Get intersections with the infinite Tube (lateral surface)
-        List<Intersection> tubeHits = super.calcIntersectionsHelper(ray);
+        List<Intersectable.Intersection> tubeHits = super.calcIntersectionsHelper(ray, maxDistance);
         if (tubeHits != null) {
-            for (Intersection hit : tubeHits) {
+            for (Intersectable.Intersection hit : tubeHits) {
                 Point p = hit.point;
                 double projection = Util.alignZero(_axis.direction().dotProduct(p.subtract(_axis.head())));
                 if (projection > 0 && projection < _height) {
                     if (result == null) result = new ArrayList<>();
-                    result.add(new Intersection(this, p));
+                    result.add(new Intersectable.Intersection(this, p));
                 }
             }
         }
 
         // 2. Check Bottom Cap intersection
-        List<Point> bottomPoints = _bottomCap.findIntersections(ray);
+        List<Intersectable.Intersection> bottomPoints = _bottomCap.calcIntersections(ray, maxDistance);
         if (bottomPoints != null) {
-            Point p = bottomPoints.getFirst();
+            Point p = bottomPoints.get(0).point;
             if (Util.alignZero(p.distanceSquared(_axis.head()) - _radiusSquared) < 0) {
                 if (result == null) result = new ArrayList<>();
-                result.add(new Intersection(this, p));
+                result.add(new Intersectable.Intersection(this, p));
             }
         }
 
         // 3. Check Top Cap intersection
-        List<Point> topPoints = _topCap.findIntersections(ray);
+        List<Intersectable.Intersection> topPoints = _topCap.calcIntersections(ray, maxDistance);
         if (topPoints != null) {
-            Point p = topPoints.getFirst();
+            Point p = topPoints.get(0).point;
             if (Util.alignZero(p.distanceSquared(_axis.getPoint(_height)) - _radiusSquared) < 0) {
                 if (result == null) result = new ArrayList<>();
-                result.add(new Intersection(this, p));
+                result.add(new Intersectable.Intersection(this, p));
             }
         }
 

@@ -1,5 +1,8 @@
 package geometries.impl;
 
+import geometries.api.Intersectable;
+import geometries.api.Intersectable.Intersection;
+
 import static primitives.Util.alignZero;
 import static primitives.Util.isZero;
 import java.util.List;
@@ -57,7 +60,7 @@ public final class Plane extends Geometry {
      * @return a one-element list with the intersection record, or null
      */
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
+    protected List<Intersectable.Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
         double nv = _normal.dotProduct(ray.direction());
         if (isZero(nv)) return null; // ray parallel to plane
 
@@ -70,6 +73,7 @@ public final class Plane extends Geometry {
         }
 
         double t = alignZero(_normal.dotProduct(qMinusHead) / nv);
-        return t <= 0 ? null : List.of(new Intersection(this, ray.getPoint(t)));
+        if (t <= 0) return null;
+        return alignZero(t - maxDistance) <= 0 ? List.of(new Intersectable.Intersection(this, ray.getPoint(t))) : null;
     }
 }

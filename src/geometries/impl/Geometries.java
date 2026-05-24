@@ -46,10 +46,10 @@ public class Geometries extends Intersectable {
      * @return list of all intersection records from all geometries, or null if none
      */
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
-        List<Intersection> result = null;
+    protected List<Intersectable.Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+        List<Intersectable.Intersection> result = null;
         for (Intersectable geometry : geometries) {
-            List<Intersection> hits = geometry.calcIntersections(ray);
+            List<Intersectable.Intersection> hits = geometry.calcIntersections(ray, maxDistance);
             if (hits != null) {
                 if (result == null) result = new ArrayList<>(hits);
                 else result.addAll(hits);

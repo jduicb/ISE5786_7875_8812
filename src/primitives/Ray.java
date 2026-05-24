@@ -16,6 +16,9 @@ public final class Ray {
     /** Normalized direction vector of the ray */
     private final Vector _direction;
 
+    /** small delta to move the ray origin to avoid self intersection */
+    private static final double DELTA = 1e-4;
+
     /**
      * Constructor from starting point and direction vector.
      * The direction vector is normalized before being stored
@@ -25,6 +28,20 @@ public final class Ray {
     public Ray(Point head, Vector direction) {
         _head = head;
         _direction = direction.normalize();
+    }
+
+    /**
+     * Constructor from a point, direction and a normal used to offset the origin
+     * slightly along the normal to avoid self-intersection artifacts.
+     *
+     * @param head starting point (hit point)
+     * @param direction direction vector
+     * @param normal normal at the point used to offset the origin
+     */
+    public Ray(Point head, Vector direction, Vector normal) {
+        _direction = direction.normalize();
+        double sign = _direction.dotProduct(normal) > 0 ? DELTA : -DELTA;
+        _head = head.add(normal.scale(sign));
     }
 
     /**

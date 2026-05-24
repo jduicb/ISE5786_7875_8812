@@ -14,6 +14,12 @@ public class Material {
    /** Specular attenuation coefficient. */
    public Double3 kS = Double3.ZERO;
 
+    /** Reflection coefficient (RGB). */
+    public Double3 kR = Double3.ZERO;
+
+    /** Transparency (transmission) coefficient (RGB). */
+    public Double3 kT = Double3.ZERO;
+
    /** Shininess exponent for specular highlights. */
    public int nShininess = 0;
 
@@ -72,6 +78,26 @@ public class Material {
       this.kS = kS;
       return this;
    }
+
+    public Material setKR(Double3 kR) {
+       this.kR = kR;
+       return this;
+    }
+
+    public Material setKR(double kR) {
+       this.kR = new Double3(kR);
+       return this;
+    }
+
+    public Material setKT(Double3 kT) {
+       this.kT = kT;
+       return this;
+    }
+
+    public Material setKT(double kT) {
+       this.kT = new Double3(kT);
+       return this;
+    }
 
    /**
     * Sets the same specular coefficient on all RGB channels.

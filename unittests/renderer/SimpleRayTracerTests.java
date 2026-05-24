@@ -1,6 +1,7 @@
 package renderer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static primitives.Util.alignZero;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -90,8 +91,17 @@ class SimpleRayTracerTests {
       }
 
       @Override
-      protected List<Intersection> calcIntersectionsHelper(Ray ray) {
-         return List.of(new Intersection(this, ray.getPoint(1)));
+      protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+         // The hardcoded distance to the intersection is 1
+         double t = 1;
+
+         // We must check if this distance is within the allowed maxDistance
+         if (alignZero(t - maxDistance) <= 0) {
+            return List.of(new Intersection(this, ray.getPoint(t)));
+         }
+
+         // If the intersection is further than the light source, return null
+         return null;
       }
    }
 }

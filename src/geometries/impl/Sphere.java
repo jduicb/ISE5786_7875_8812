@@ -1,7 +1,9 @@
 package geometries.impl;
 
+import geometries.api.Intersectable;
+import geometries.api.Intersectable.Intersection;
+
 import static primitives.Util.alignZero;
-import static primitives.Util.isZero;
 import java.util.List;
 import primitives.Point;
 import primitives.Ray;
@@ -39,13 +41,17 @@ public class Sphere extends RadialGeometry {
      * @return list with one or two intersection records, or null if the ray misses
      */
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
+    protected List<Intersectable.Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
         Vector u;
         try {
             u = _center.subtract(ray.head());
         } catch (IllegalArgumentException e) {
             // ray starts exactly at center — one intersection at t = radius
-            return List.of(new Intersection(this, ray.getPoint(_radius)));
+            double t = _radius;
+            if (alignZero(t - maxDistance) <= 0) {
+                return List.of(new Intersectable.Intersection(this, ray.getPoint(t)));
+            }
+            return null;
         }
 
         double tm = alignZero(u.dotProduct(ray.direction()));
@@ -59,9 +65,10 @@ public class Sphere extends RadialGeometry {
         if (t2 <= 0) return null; // both intersections behind ray
 
         double t1 = alignZero(tm - th);
-        return t1 <= 0
-                ? List.of(new Intersection(this, ray.getPoint(t2)))
-                : List.of(new Intersection(this, ray.getPoint(t1)),
-                          new Intersection(this, ray.getPoint(t2)));
+
+        List<Intersectable.Intersection> hits = new java.util.ArrayList<>(2);
+        if (t1 > 0 && alignZero(t1 - maxDistance) <= 0) hits.add(new Intersectable.Intersection(this, ray.getPoint(t1)));
+        if (t2 > 0 && alignZero(t2 - maxDistance) <= 0) hits.add(new Intersectable.Intersection(this, ray.getPoint(t2)));
+        return hits.isEmpty() ? null : hits;
     }
 }

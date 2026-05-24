@@ -80,36 +80,40 @@ public abstract class Intersectable {
 
     /**
      * Finds all intersection points between this geometry and a given ray.
-     * <p>
      * Backward-compatibility wrapper over {@link #calcIntersections(Ray)}.
-     * Existing tests that expect {@code List<Point>} continue to work unchanged.
-     * </p>
      *
      * @param ray the ray to intersect with
      * @return list of intersection points, or {@code null} if there are none
      */
     public final List<Point> findIntersections(Ray ray) {
         var list = calcIntersections(ray);
-        if (list == null) return null;
-        return list.stream().map(i -> i.point).toList();
+        return list == null ? null : list.stream().map(i -> i.point).toList();
     }
 
     /**
-     * Finds all intersections between this geometry and a given ray,
-     * returning full {@link Intersection} records (geometry + point).
-     *
-     * @param ray the ray to intersect with
-     * @return list of intersections, or {@code null} if there are none
+     * Finds all intersections of a ray with the geometries (no distance limit).
+     * * @param ray the intersecting ray
+     * @return a list of intersections
      */
     public final List<Intersection> calcIntersections(Ray ray) {
-        return calcIntersectionsHelper(ray);
+        return calcIntersections(ray, Double.POSITIVE_INFINITY); // [cite: 595]
     }
 
     /**
-     * Template method: subclasses implement the actual intersection logic here.
-     *
-     * @param ray the ray to intersect with
-     * @return list of intersections, or {@code null} if there are none
+     * Finds all intersections of a ray with the geometries up to a maximum distance.
+     * * @param ray the intersecting ray
+     * @param maxDistance the maximum distance to check for intersections
+     * @return a list of intersections
      */
-    protected abstract List<Intersection> calcIntersectionsHelper(Ray ray);
+    public final List<Intersection> calcIntersections(Ray ray, double maxDistance) {
+        return calcIntersectionsHelper(ray, maxDistance); // [cite: 593]
+    }
+
+    /**
+     * Helper method to be implemented by specific geometries.
+     * * @param ray the intersecting ray
+     * @param maxDistance the maximum distance to check for intersections
+     * @return a list of intersections
+     */
+    protected abstract List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance); // [cite: 591]
 }

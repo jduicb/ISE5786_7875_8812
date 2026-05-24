@@ -1,6 +1,9 @@
 package geometries.impl;
 
 import java.util.List;
+import java.util.ArrayList;
+import geometries.api.Intersectable;
+import geometries.api.Intersectable.Intersection;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
@@ -39,7 +42,7 @@ public class Tube extends RadialGeometry {
      * @return list of intersection records, or {@code null} if there are none
      */
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
+    protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
         Vector v = ray.direction();
         Vector va = _axis.direction();
 
@@ -76,15 +79,9 @@ public class Tube extends RadialGeometry {
         double t1 = Util.alignZero((-b - sqrtDiscriminant) / (2 * a));
         double t2 = Util.alignZero((-b + sqrtDiscriminant) / (2 * a));
 
-        if (t1 > 0 && t2 > 0) {
-            return List.of(new Intersection(this, ray.getPoint(t1)),
-                           new Intersection(this, ray.getPoint(t2)));
-        } else if (t1 > 0) {
-            return List.of(new Intersection(this, ray.getPoint(t1)));
-        } else if (t2 > 0) {
-            return List.of(new Intersection(this, ray.getPoint(t2)));
-        }
-
-        return null;
+        List<Intersection> hits = new ArrayList<>(2);
+        if (t1 > 0 && Util.alignZero(t1 - maxDistance) <= 0) hits.add(new Intersection(this, ray.getPoint(t1)));
+        if (t2 > 0 && Util.alignZero(t2 - maxDistance) <= 0) hits.add(new Intersection(this, ray.getPoint(t2)));
+        return hits.isEmpty() ? null : hits;
     }
 }

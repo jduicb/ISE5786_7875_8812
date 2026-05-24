@@ -5,6 +5,8 @@ import static primitives.Util.isZero;
 import java.util.List;
 
 import geometries.api.Geometry;
+import geometries.api.Intersectable;
+import geometries.api.Intersectable.Intersection;
 import primitives.*;
 import primitives.Ray;
 
@@ -90,12 +92,15 @@ public class Polygon extends Geometry {
      * @return list of intersection records, or {@code null} if there are none
      */
     @Override
-    protected List<Intersection> calcIntersectionsHelper(Ray ray) {
-        // 1. Check if the ray intersects the plane the polygon sits on.
-        List<Point> planeIntersections = _plane.findIntersections(ray);
+    protected List<Intersection> calcIntersectionsHelper(Ray ray, double maxDistance) {
+        // 1. Check if the ray intersects the plane the polygon sits on within maxDistance.
+        List<Intersection> planeIntersections = _plane.calcIntersections(ray, maxDistance);
         if (planeIntersections == null) {
-            return null; // Ray misses the plane entirely
+            return null; // Ray misses the plane entirely or beyond maxDistance
         }
+
+        // Use the first plane intersection point
+        Point p = planeIntersections.get(0).point;
 
         // 2. The ray hit the plane. Now check if the point is inside the polygon.
         Point p0 = ray.head();
@@ -144,6 +149,6 @@ public class Polygon extends Geometry {
         }
 
         // 4. Point is strictly inside — return this polygon as the hit geometry
-        return List.of(new Intersection(this, planeIntersections.getFirst()));
+        return List.of(new Intersection(this, p));
     }
 }

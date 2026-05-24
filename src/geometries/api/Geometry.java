@@ -4,6 +4,7 @@ import primitives.Color;
 import primitives.Material;
 import primitives.Point;
 import primitives.Vector;
+import java.util.List;
 
 /**
  * Abstract base class for all geometric shapes.
@@ -63,4 +64,17 @@ public abstract class Geometry extends Intersectable {
      * @return normal vector
      */
     public abstract Vector getNormal(Point point);
+
+    /**
+     * Default (no-op) intersection helper for geometries that don't implement
+     * explicit intersection logic. Subclasses that support intersections should
+     * override this method.
+     * @param ray the ray to intersect with
+     * @param maxDistance maximum distance to consider
+     * @return list of intersections or {@code null}
+     */
+    @Override
+    protected List<Intersectable.Intersection> calcIntersectionsHelper(primitives.Ray ray, double maxDistance) {
+        return null;
+    }
 }

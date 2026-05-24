@@ -10,17 +10,12 @@ import primitives.Ray;
 import primitives.Vector;
 import scene.Scene;
 
-/**
- * Phong ray tracer: ambient + emission + diffuse + specular per light source.
- * <p>
- * Package-private: not part of the public API.
- */
 class SimpleRayTracer extends RayTracerBase {
 
-    /**
-     * Constructs a simple ray tracer for the given scene.
-     * @param scene the scene to trace
-     */
+    private static final int MAX_CALC_COLOR_LEVEL = 10;
+    private static final double MIN_CALC_COLOR_K = 0.001;
+    private static final Double3 INITIAL_K = Double3.ONE;
+
     SimpleRayTracer(Scene scene) {
         super(scene);
     }
@@ -31,30 +26,83 @@ class SimpleRayTracer extends RayTracerBase {
         if (intersections == null || intersections.isEmpty()) return _scene.background;
 
         var closest = ray.findClosestIntersection(intersections);
-        return closest == null ? _scene.background : calcColor(closest, ray.direction());
+
+        // Reject tangent hits (vNormal == 0) before doing anything, including ambient
+        if (!preprocessIntersection(closest, ray.direction())) return Color.BLACK;
+
+        return calcColor(closest, MAX_CALC_COLOR_LEVEL, INITIAL_K)
+                .add(_scene.ambientLight.getIntensity().scale(closest.material.kA));
     }
 
-    /**
-     * Computes the full Phong color at the given intersection.
-     * @param intersection the closest intersection
-     * @param v            the ray direction
-     * @return computed color
-     */
-    private Color calcColor(Intersectable.Intersection intersection, Vector v) {
-        if (!preprocessIntersection(intersection, v)) {
-            return Color.BLACK;
+    private Color calcColor(Intersectable.Intersection intersection, int level, Double3 k) {
+        Color color = calcLocalEffects(intersection, k);
+        return level == 1 ? color : color.add(calcGlobalEffects(intersection, level, k));
+    }
+
+    private Color calcLocalEffects(Intersectable.Intersection intersection, Double3 k) {
+        Color color = intersection.geometry.getEmission();
+        for (LightSource lightSource : _scene.lights) {
+            if (!preprocessLightSource(intersection, lightSource)) continue;
+
+            double lightDistance = lightSource.getDistance(intersection.point);
+            Double3 ktr = transparency(intersection, lightSource, lightDistance);
+            if (ktr.product(k).isLowerThan(MIN_CALC_COLOR_K)) continue;
+
+            Color lightIntensity = lightSource.getIntensity(intersection.point).scale(ktr);
+            color = color.add(
+                    lightIntensity.scale(calcDiffuse(intersection).add(calcSpecular(intersection)))
+            );
         }
-        return _scene.ambientLight.getIntensity()
-                .scale(intersection.material.kA)
-                .add(calcLocalEffects(intersection));
+        return color;
     }
 
-    /**
-     * Caches ray direction, surface normal, and their dot product on the intersection.
-     * @param intersection the intersection to preprocess
-     * @param v            the ray direction
-     * @return false when the ray is tangent to the surface (vNormal == 0)
-     */
+    private Color calcGlobalEffects(Intersectable.Intersection intersection, int level, Double3 k) {
+        Color result = Color.BLACK;
+        Double3 kR = intersection.material.kR;
+        Double3 kT = intersection.material.kT;
+
+        if (kR != null && !kR.equals(Double3.ZERO)) {
+            result = result.add(calcGlobalEffect(constructReflectionRay(intersection), level, k, kR));
+        }
+        if (kT != null && !kT.equals(Double3.ZERO)) {
+            result = result.add(calcGlobalEffect(constructTransparencyRay(intersection), level, k, kT));
+        }
+        return result;
+    }
+
+    private Color calcGlobalEffect(Ray ray, int level, Double3 k, Double3 kx) {
+        Double3 nextK = k.product(kx);
+        if (nextK.isLowerThan(MIN_CALC_COLOR_K)) return Color.BLACK;
+
+        var intersections = _scene.geometries.calcIntersections(ray);
+        var closest = ray.findClosestIntersection(intersections);
+
+        if (closest == null) return _scene.background.scale(kx);
+
+        // Preprocess the recursive hit before calling calcColor on it — fixes NPE on reflected/refracted hits
+        if (!preprocessIntersection(closest, ray.direction())) return Color.BLACK;
+
+        return calcColor(closest, level - 1, nextK).scale(kx);
+    }
+
+    private Double3 transparency(Intersectable.Intersection intersection, LightSource light, double maxDistance) {
+        Ray shadowRay = new Ray(intersection.point, light.getL(intersection.point).scale(-1), intersection.normal);
+        var hits = _scene.geometries.calcIntersections(shadowRay, maxDistance);
+        if (hits == null) return Double3.ONE;
+
+        Double3 kTr = Double3.ONE;
+        java.util.Set<geometries.api.Geometry> seenGeometries = new java.util.HashSet<>();
+        for (var hit : hits) {
+            if (!seenGeometries.add(hit.geometry)) continue;
+            kTr = kTr.product(hit.material.kT);
+            if (kTr.isLowerThan(MIN_CALC_COLOR_K)) return Double3.ZERO;
+        }
+        return kTr;
+    }
+
+    // --- Helper Methods ---
+
+    // Returns false when the ray is tangent to the surface (vNormal == 0)
     private boolean preprocessIntersection(Intersectable.Intersection intersection, Vector v) {
         intersection.v = v;
         intersection.normal = intersection.geometry.getNormal(intersection.point);
@@ -62,59 +110,42 @@ class SimpleRayTracer extends RayTracerBase {
         return intersection.vNormal != 0;
     }
 
-    /**
-     * Caches the light source, its direction to the hit point, and their dot product with the normal.
-     * @param intersection the preprocessed intersection
-     * @param light        the light source currently being evaluated
-     * @return true when the light is on the same side of the surface as the viewer
-     */
     private boolean preprocessLightSource(Intersectable.Intersection intersection, LightSource light) {
+        if (light == null) return false;
+
         intersection.light = light;
         intersection.l = light.getL(intersection.point);
+
+        if (intersection.l == null || intersection.normal == null) return false;
+
         intersection.lNormal = alignZero(intersection.l.dotProduct(intersection.normal));
         return intersection.lNormal * intersection.vNormal > 0;
     }
 
-    /**
-     * Sums emission plus diffuse and specular contributions from all lights in the scene.
-     * @param intersection the intersection (must have been preprocessed)
-     * @return local lighting color
-     */
-    private Color calcLocalEffects(Intersectable.Intersection intersection) {
-        Color color = intersection.geometry.getEmission();
-        for (LightSource lightSource : _scene.lights) {
-            if (preprocessLightSource(intersection, lightSource)) {
-                Color lightIntensity = lightSource.getIntensity(intersection.point);
-                color = color.add(
-                        lightIntensity.scale(
-                                calcDiffuse(intersection).add(calcSpecular(intersection))
-                        )
-                );
-            }
-        }
-        return color;
-    }
-
-    /**
-     * Computes the diffuse component: kD * |l · n|.
-     * @param intersection the intersection (must have lNormal cached)
-     * @return diffuse attenuation as {@link Double3}
-     */
     private Double3 calcDiffuse(Intersectable.Intersection intersection) {
         return intersection.material.kD.scale(Math.abs(intersection.lNormal));
     }
 
-    /**
-     * Computes the specular component: kS * max(0, -v · r)^nShininess.
-     * @param intersection the intersection (must have l, normal, v, lNormal cached)
-     * @return specular attenuation as {@link Double3}
-     */
     private Double3 calcSpecular(Intersectable.Intersection intersection) {
-        Vector r = intersection.l.subtract(
-                intersection.normal.scale(2 * intersection.lNormal));
+        Vector r = intersection.l
+                .subtract(intersection.normal.scale(2 * intersection.lNormal))
+                .normalize();
+
         double minusVR = alignZero(-intersection.v.dotProduct(r));
-        if (minusVR <= 0) return Double3.ZERO;
-        return intersection.material.kS.scale(
-                Math.pow(minusVR, intersection.material.nShininess));
+
+        return minusVR <= 0
+                ? Double3.ZERO
+                : intersection.material.kS.scale(
+                Math.pow(minusVR, intersection.material.nShininess)
+        );
+    }
+    private Ray constructReflectionRay(Intersectable.Intersection intersection) {
+        Vector v = intersection.v;
+        Vector n = intersection.normal;
+        return new Ray(intersection.point, v.subtract(n.scale(2 * v.dotProduct(n))), n);
+    }
+
+    private Ray constructTransparencyRay(Intersectable.Intersection intersection) {
+        return new Ray(intersection.point, intersection.v, intersection.normal);
     }
 }
