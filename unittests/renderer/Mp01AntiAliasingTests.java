@@ -48,6 +48,17 @@ class Mp01AntiAliasingTests {
     }
 
     /**
+     * Renders a minimal black/white strip scene whose only purpose is to prove AA.
+     */
+    @Test
+    void renderCleanAntiAliasingComparison() {
+        renderClean("aa_clean_without_sampling", 1, 1, false);
+        renderClean("aa_clean_with_sampling", 9, 9, false);
+        renderClean("aa_clean_without_sampling_zoom", 1, 1, true);
+        renderClean("aa_clean_with_sampling_zoom", 9, 9, true);
+    }
+
+    /**
      * Renders one full-frame version of the extreme scene and prints render time.
      * @param imageName output image name
      * @param sampleRows sample grid rows
@@ -89,6 +100,34 @@ class Mp01AntiAliasingTests {
                 .writeToImage(imageName);
 
         printRenderTime(imageName, sampleRows, sampleCols, threads, start);
+    }
+
+    /**
+     * Renders the minimal clean AA comparison scene.
+     * @param imageName output image name
+     * @param sampleRows sample grid rows
+     * @param sampleCols sample grid columns
+     * @param zoom true for a close-up crop of the diagonal edges
+     */
+    private static void renderClean(String imageName, int sampleRows, int sampleCols, boolean zoom) {
+        long start = nanoTime();
+
+        Camera.Builder builder = Camera.getBuilder()
+                .setLocation(new Point(0, 0, 80))
+                .setDirection(zoom ? new Point(8, 2, -210) : new Vector(0, 0, -1), Vector.AXIS_Y)
+                .setVpDistance(100)
+                .setVpSize(zoom ? 46 : 180, zoom ? 27.6 : 108)
+                .setResolution(WIDTH, HEIGHT)
+                .setRayTracer(createCleanAaScene(), RayTracerType.SIMPLE)
+                .setSampling(sampleRows, sampleCols)
+                .setSamplingAreaScale(1.0)
+                .setMultithreading(sampleRows == 1 ? 0 : -1);
+
+        builder.build()
+                .renderImage()
+                .writeToImage(imageName);
+
+        printRenderTime(imageName, sampleRows, sampleCols, sampleRows == 1 ? 0 : -1, start);
     }
 
     /**
@@ -159,6 +198,30 @@ class Mp01AntiAliasingTests {
     }
 
     /**
+     * Creates a minimal high-contrast scene with only white diagonal strips on
+     * a dark background.
+     * @return clean anti-aliasing proof scene
+     */
+    private static Scene createCleanAaScene() {
+        Scene scene = new Scene("MP01 Clean Anti-Aliasing Proof")
+                .setBackground(new Color(3, 3, 5))
+                .setAmbientLight(AmbientLight.NONE);
+
+        Material flatWhite = new Material().setKA(0).setKD(0).setKS(0).setShininess(1);
+
+        scene.geometries.add(
+                cleanStripe(-540, 3.0, 650, flatWhite),
+                cleanStripe(-450, 3.0, 650, flatWhite),
+                cleanStripe(-360, 3.0, 650, flatWhite),
+                cleanStripe(-270, 3.0, 650, flatWhite),
+                cleanStripe(-180, 3.0, 650, flatWhite),
+                cleanStripe(-90, 3.0, 650, flatWhite)
+        );
+
+        return scene;
+    }
+
+    /**
      * Adds many thin high-contrast diagonal strips.
      * @param scene target scene
      * @param material stripe material
@@ -200,6 +263,24 @@ class Mp01AntiAliasingTests {
                 new Point(bottomX + width + slant, 100, z),
                 new Point(bottomX + slant, 100, z))
                 .setEmission(color)
+                .setMaterial(material);
+    }
+
+    /**
+     * Creates one white strip for the minimal AA proof scene.
+     * @param bottomX bottom-left x coordinate
+     * @param width strip width
+     * @param slant horizontal top offset
+     * @param material strip material
+     * @return configured white strip polygon
+     */
+    private static Polygon cleanStripe(double bottomX, double width, double slant, Material material) {
+        return (Polygon) new Polygon(
+                new Point(bottomX, -95, -210),
+                new Point(bottomX + width, -95, -210),
+                new Point(bottomX + width + slant, 120, -210),
+                new Point(bottomX + slant, 120, -210))
+                .setEmission(new Color(255, 255, 255))
                 .setMaterial(material);
     }
 
