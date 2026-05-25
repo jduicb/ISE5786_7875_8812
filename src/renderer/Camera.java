@@ -1,12 +1,21 @@
 package renderer;
 
+import java.util.List;
 import java.util.MissingResourceException;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.IntStream;
 
 import primitives.Color;
 import primitives.Point;
 import primitives.Ray;
 import primitives.Vector;
 import primitives.Util;
+import renderer.sampling.RayBeamFactory;
+import renderer.sampling.SamplePoint;
+import renderer.sampling.SamplingGrid;
+import renderer.sampling.SamplingPattern;
+import renderer.sampling.SamplingSettings;
+import renderer.sampling.SamplingShape;
 import scene.Scene;
 
 /**
@@ -53,6 +62,18 @@ public class Camera implements Cloneable {
     private ImageWriter _imageWriter;
     /** Ray tracer for computing pixel colors */
     private RayTracerBase _rayTracer;
+    /** Number of worker threads to use for rendering. */
+    private int threadsCount = 0;
+    /** Number of logical cores to leave free when automatic threading is used. */
+    private static final int SPARE_THREADS = 2;
+    /** Progress printing interval; zero disables progress printing. */
+    private double printInterval = 0;
+    /** Pixel manager used by threaded and debug renders. */
+    private PixelManager pixelManager;
+    /** Sampling settings for constructing ray beams through pixels. */
+    private SamplingSettings samplingSettings = SamplingSettings.DEFAULT;
+    /** Cached sample offsets for one pixel. */
+    private List<SamplePoint> samplePoints = List.of(new SamplePoint(0, 0));
 
     /**
      * Private default constructor.
@@ -77,6 +98,31 @@ public class Camera implements Cloneable {
      * @return ray from {@code p0} through the pixel centre
      */
     public Ray constructRay(int xIndex, int yIndex) {
+        Point pPixel = constructPixelCenter(xIndex, yIndex);
+        return new Ray(_p0, pPixel.subtract(_p0));
+    }
+
+    /**
+     * Constructs a beam of rays from the camera eye through sampled points in a pixel.
+     *
+     * @param xIndex zero-based pixel column (left = 0)
+     * @param yIndex zero-based pixel row (top = 0)
+     * @return rays from {@code p0} through the sampled pixel area
+     */
+    public List<Ray> constructRayBeam(int xIndex, int yIndex) {
+        if (samplingSettings.isSingleSample()) return List.of(constructRay(xIndex, yIndex));
+
+        Point pixelCenter = constructPixelCenter(xIndex, yIndex);
+        return RayBeamFactory.constructBeam(_p0, pixelCenter, _vRight, _vUp, samplePoints);
+    }
+
+    /**
+     * Calculates the center point of a pixel on the view plane.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @return pixel center point
+     */
+    private Point constructPixelCenter(int xIndex, int yIndex) {
         // Calculate offset from the center
         double xJ = (xIndex - (_nX - 1) / 2.0) * _pW;
         double yI = ((_nY - 1) / 2.0 - yIndex) * _pH;
@@ -89,7 +135,7 @@ public class Camera implements Cloneable {
             pPixel = pPixel.add(_vUp.scale(yI));
         }
 
-        return new Ray(_p0, pPixel.subtract(_p0));
+        return pPixel;
     }
 
     /**
@@ -97,9 +143,71 @@ public class Camera implements Cloneable {
      * @return this camera
      */
     public Camera renderImage() {
+        pixelManager = new PixelManager(_nY, _nX, printInterval);
+        return switch (threadsCount) {
+            case 0 -> renderImageNoThreads();
+            case -1 -> renderImageStream();
+            default -> renderImageRawThreads();
+        };
+    }
+
+    /**
+     * Renders the image using the current thread only.
+     * @return this camera
+     */
+    private Camera renderImageNoThreads() {
         for (int i = 0; i < _nY; i++)
             for (int j = 0; j < _nX; j++)
                 castRay(j, i);
+        return this;
+    }
+
+    /**
+     * Renders the image using a parallel stream over a flat pixel range.
+     * @return this camera
+     */
+    private Camera renderImageStream() {
+        IntStream.range(0, _nY * _nX).parallel().forEach(index -> {
+            int row = index / _nX;
+            int col = index % _nX;
+            castRay(col, row);
+        });
+        return this;
+    }
+
+    /**
+     * Renders the image using raw worker threads coordinated by {@link PixelManager}.
+     * @return this camera
+     */
+    private Camera renderImageRawThreads() {
+        int count = threadsCount;
+        Thread[] threads = new Thread[count];
+        AtomicReference<RuntimeException> error = new AtomicReference<>();
+
+        for (int i = 0; i < count; i++) {
+            threads[i] = new Thread(() -> {
+                try {
+                    PixelManager.Pixel pixel;
+                    while (error.get() == null && (pixel = pixelManager.nextPixel()) != null) {
+                        castRay(pixel.col(), pixel.row());
+                    }
+                } catch (RuntimeException e) {
+                    error.compareAndSet(null, e);
+                }
+            });
+            threads[i].start();
+        }
+
+        for (Thread thread : threads) {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Rendering thread was interrupted", e);
+            }
+        }
+
+        if (error.get() != null) throw error.get();
         return this;
     }
 
@@ -133,9 +241,10 @@ public class Camera implements Cloneable {
      * @param yIndex pixel row
      */
     private void castRay(int xIndex, int yIndex) {
-        Ray ray = constructRay(xIndex, yIndex);
-        Color color = _rayTracer.traceRay(ray);
+        List<Ray> rays = constructRayBeam(xIndex, yIndex);
+        Color color = _rayTracer.traceRays(rays);
         _imageWriter.writePixel(xIndex, yIndex, color);
+        pixelManager.pixelDone();
     }
 
     // ================== BUILDER CLASS ==================
@@ -258,6 +367,77 @@ public class Camera implements Cloneable {
         }
 
         /**
+         * Sets the pixel sampling grid dimensions.
+         * @param rows number of sample rows
+         * @param columns number of sample columns
+         * @return this builder
+         */
+        public Builder setSampling(int rows, int columns) {
+            _camera.samplingSettings = _camera.samplingSettings.setGrid(rows, columns);
+            return this;
+        }
+
+        /**
+         * Sets the sampled fraction of each pixel area.
+         * @param areaScale sampling area scale
+         * @return this builder
+         */
+        public Builder setSamplingAreaScale(double areaScale) {
+            _camera.samplingSettings = _camera.samplingSettings.setAreaScale(areaScale);
+            return this;
+        }
+
+        /**
+         * Sets the sampling pattern used for pixel ray beams.
+         * @param pattern sampling pattern
+         * @return this builder
+         */
+        public Builder setSamplingPattern(SamplingPattern pattern) {
+            _camera.samplingSettings = _camera.samplingSettings.setPattern(pattern);
+            return this;
+        }
+
+        /**
+         * Sets the sampling area shape used for pixel ray beams.
+         * @param shape sampling shape
+         * @return this builder
+         */
+        public Builder setSamplingShape(SamplingShape shape) {
+            _camera.samplingSettings = _camera.samplingSettings.setShape(shape);
+            return this;
+        }
+
+        /**
+         * Sets the multi-threading mode for image rendering.
+         * @param threads 0 for no threading, -1 for parallel stream, -2 for automatic raw threads,
+         *                or a positive explicit raw thread count
+         * @return this builder
+         */
+        public Builder setMultithreading(int threads) {
+            if (threads < -2)
+                throw new IllegalArgumentException("Multithreading parameter must be -2 or higher");
+
+            if (threads == -2) {
+                int cores = Runtime.getRuntime().availableProcessors() - SPARE_THREADS;
+                _camera.threadsCount = Math.max(1, cores);
+            } else {
+                _camera.threadsCount = threads;
+            }
+            return this;
+        }
+
+        /**
+         * Sets progress print interval for rendering.
+         * @param interval progress interval; zero disables printing
+         * @return this builder
+         */
+        public Builder setDebugPrint(double interval) {
+            if (interval < 0) throw new IllegalArgumentException("Debug print interval cannot be negative");
+            _camera.printInterval = interval;
+            return this;
+        }
+
+        /**
          * Validates all parameters, calculates helper fields, and returns a cloned Camera.
          * Must follow the exact sequence defined in the project instructions.
          *
@@ -371,6 +551,7 @@ public class Camera implements Cloneable {
             _camera._pCenter = _camera._p0.add(_camera._vTo.scale(_camera._distance));
             _camera._pW = _camera._width / _camera._nX;
             _camera._pH = _camera._height / _camera._nY;
+            _camera.samplePoints = SamplingGrid.generate(_camera.samplingSettings, _camera._pW, _camera._pH);
         }
     }
 }
