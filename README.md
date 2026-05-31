@@ -15,8 +15,8 @@
   * **השתקפויות (Reflections):** חישוב השתקפויות ריאליסטיות בצורה רקורסיבית (מראות).
   * **שקיפות (Refractions):** חומרים שקופים או חצי-שקופים (זכוכית/מים).
 * **שיפורי תמונה וביצועים:**
-  * **רינדור מקבילי (Multi-threading):** ניצול כל ליבות המעבד דרך `PixelManager` להאצה משמעותית של זמן יצירת התמונה.
-  * **Anti-Aliasing (Super-sampling):** מנגנון `SamplingGrid` לשליחת מספר קרניים לכל פיקסל לטובת החלקת קצוות (Jaggies) ושיפור איכות התמונה.
+  * **רינדור מקבילי (Multi-threading):** ניצול ליבות המעבד דרך `PixelManager` (כולל מצב אוטומטי `-2` ומצב Parallel Streams `-1`) להאצה משמעותית של זמן הרינדור.
+  * **Anti-Aliasing (Super-sampling):** תשתית כללית ומודולרית להפקת אלומות קרניים (Ray Beams), המשמשת כעת להחלקת קצוות (Jaggies) ומוכנה להרחבות עתידיות (כמו עומק שדה או צללים רכים).
 * **טעינת סצנות:** תמיכה בטעינת סצנות מקבצי XML ו-JSON בצורה מודולרית.
 
 ---
@@ -128,8 +128,9 @@ Scene myScene = SceneLoader.fromXml("myCoolScene"); // קורא מ-xml/myCoolSce
 
 | נושא | יכולת שמומשה | קבצים מרכזיים להוכחה |
 | :--- | :--- | :--- |
-| **MP1 (שיפורים)** | **Anti-Aliasing** (החלקת קצוות באמצעות רשת דגימה לכל פיקסל) | [`SamplingSettings.java`](src/renderer/sampling/SamplingSettings.java), [`Mp01AntiAliasingTests.java`](unittests/renderer/Mp01AntiAliasingTests.java) |
-| **MP1 (ביצועים)** | **Multi-threading** (רינדור מקבילי המאיץ משמעותית יצירת תמונות מורכבות) | [`PixelManager.java`](src/renderer/PixelManager.java), [`CameraSamplingTests.java`](unittests/renderer/CameraSamplingTests.java) |
+| **MP1 (תשתית)** | **תשתית Sampling מודולרית** לפי עקרון ה-RDD (הפרדה בין `SamplingSettings`, `SamplingGrid` ל-`RayBeamFactory`). | [`RayBeamFactory.java`](src/renderer/sampling/RayBeamFactory.java), [`SamplingSettings.java`](src/renderer/sampling/SamplingSettings.java) |
+| **MP1 (שיפורים)** | **Anti-Aliasing** (החלקת קצוות באמצעות אלומת קרניים המחושבת לכל פיקסל ומיצוע צבעים מרכזי ב-`RayTracerBase`) | [`Camera.java`](src/renderer/Camera.java), [`Mp01AntiAliasingTests.java`](unittests/renderer/Mp01AntiAliasingTests.java) |
+| **MP1 (ביצועים)** | **Multi-threading** (רינדור מקבילי התומך בחלוקה אוטומטית ל-Threads או שימוש ב-Parallel Streams) | [`PixelManager.java`](src/renderer/PixelManager.java), [`CameraSamplingTests.java`](unittests/renderer/CameraSamplingTests.java) |
 | **Stage 8** | **סצנה עשירה (10+ גופים)** הכוללת מגוון אובייקטים, תאורות, שקיפויות, והשתקפויות מורכבות. | [`BonusStage8Tests.java`](unittests/renderer/BonusStage8Tests.java) |
 | **Stage 8** | **רינדור מזוויות שונות**, תוך שימוש במנגנון סיבוב מצלמה סביב ציר הראייה (`Camera.rotate`). | [`BonusStage8Tests.java`](unittests/renderer/BonusStage8Tests.java) |
 | **Stage 7** | **SpotLight: אלומה צרה (Narrow Beam)** לקבלת אפקט של זרקור ממוקד. | [`SpotLight.java`](src/lighting/SpotLight.java), [`LightsTests.java`](unittests/renderer/LightsTests.java) |
