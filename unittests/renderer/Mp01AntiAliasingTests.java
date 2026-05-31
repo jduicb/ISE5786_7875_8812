@@ -50,10 +50,10 @@ class Mp01AntiAliasingTests {
      */
     @Test
     void renderMp01FinalComparison() {
-        renderFinal("mp01_final_without_sampling", 1, 1, 0, false);
+        renderFinal("mp01_final_without_sampling", 1, 1, -2, false);
         renderFinal("mp01_final_with_sampling", 17, 17, -2, false);
 
-        renderFinal("mp01_final_without_sampling_zoom", 1, 1, 0, true);
+        renderFinal("mp01_final_without_sampling_zoom", 1, 1, -2, true);
         renderFinal("mp01_final_with_sampling_zoom", 17, 17, -2, true);
     }
 
