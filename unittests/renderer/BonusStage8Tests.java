@@ -28,7 +28,7 @@ import scene.Scene;
  * from several camera angles.
  */
 @SuppressWarnings("java:S109")
-@Disabled("Long-running bonus render tests; enable manually when regenerating showcase images.")
+// @Disabled("Long-running bonus render tests; enable manually when regenerating showcase images.")
 class BonusStage8Tests {
 
     /** Default constructor to satisfy JavaDoc generator. */
@@ -42,6 +42,7 @@ class BonusStage8Tests {
 
     /** Render the showcase scene from the front. */
     @Test
+    @Disabled
     void bonusComplexSceneFrontView() {
         renderShowcaseScene("bonusStage8Front",
                 new Point(0, 80, 760),
@@ -88,6 +89,18 @@ class BonusStage8Tests {
                 18);
     }
 
+    /** Render the showcase scene from a low diagonal floor-level viewpoint. */
+    @Test
+    void bonusComplexSceneLowDiagonalView() {
+        renderShowcaseScene("bonusStage8LowDiagonal",
+                new Point(-220, -85, 480),
+                new Point(15, -65, -250),
+                620,
+                360,
+                750,
+                -5);
+    }
+
     /**
      * Builds the shared Stage 8 bonus showcase scene.
      * <p>
@@ -107,14 +120,25 @@ class BonusStage8Tests {
         Material chrome = new Material().setKD(0.08).setKS(0.88).setKR(0.72).setShininess(260);
         Material blackChrome = new Material().setKD(0.10).setKS(0.82).setKR(new Double3(0.50, 0.54, 0.62)).setShininess(240);
         Material glass = new Material().setKD(0.08).setKS(0.82).setKT(new Double3(0.62, 0.66, 0.70)).setKR(0.08).setShininess(260);
-        Material coloredGlass = new Material().setKD(0.18).setKS(0.62).setKT(0.28).setKR(0.18).setShininess(190);
         Material gold = new Material().setKD(new Double3(0.34, 0.25, 0.08)).setKS(0.72).setKR(new Double3(0.42, 0.31, 0.10)).setShininess(230);
-        Material redGlass = new Material().setKD(new Double3(0.28, 0.05, 0.04)).setKS(0.70).setKT(new Double3(0.18, 0.03, 0.02)).setKR(0.28).setShininess(210);
         Material greenGlass = new Material().setKD(new Double3(0.05, 0.24, 0.08)).setKS(0.68).setKT(new Double3(0.06, 0.28, 0.08)).setKR(0.22).setShininess(205);
         Material blueGlass = new Material().setKD(new Double3(0.05, 0.10, 0.30)).setKS(0.72).setKT(new Double3(0.04, 0.10, 0.35)).setKR(0.23).setShininess(210);
         Material marble = new Material().setKD(0.48).setKS(0.35).setKR(0.16).setShininess(115);
         Material stone = new Material().setKD(0.68).setKS(0.24).setKR(0.06).setShininess(70);
         Material darkStone = new Material().setKD(0.45).setKS(0.38).setKR(0.22).setShininess(150);
+
+        Material redDice = new Material()
+                .setKD(new Double3(0.32, 0.04, 0.035))
+                .setKS(0.78)
+                .setKT(new Double3(0.20, 0.035, 0.03))
+                .setKR(0.0)
+                .setShininess(230);
+
+        Material pyramidStone = new Material()
+                .setKD(new Double3(0.70, 0.48, 0.22))
+                .setKS(0.34)
+                .setKR(0.04)
+                .setShininess(90);
 
         scene.geometries.add(
                 // Reflective room shell
@@ -162,15 +186,9 @@ class BonusStage8Tests {
                 new Sphere(new Point(-35, -72, -118), 66)
                         .setEmission(new Color(92, 86, 78))
                         .setMaterial(chrome),
-                new Sphere(new Point(18, -86, -58), 54)
-                        .setEmission(new Color(145, 125, 95))
-                        .setMaterial(glass),
                 new Sphere(new Point(-158, -76, -132), 50)
                         .setEmission(new Color(18, 118, 45))
                         .setMaterial(greenGlass),
-                new Sphere(new Point(276, -87, -112), 39)
-                        .setEmission(new Color(160, 20, 12))
-                        .setMaterial(redGlass),
                 new Sphere(new Point(92, -69, -295), 39)
                         .setEmission(new Color(190, 136, 18))
                         .setMaterial(gold),
@@ -226,6 +244,17 @@ class BonusStage8Tests {
                         .setMaterial(new Material().setKD(0.10).setKS(0.35).setShininess(70))
         );
 
+        addTiltedDiceCube(scene,
+                new Point(30, -72, -25),
+                28,
+                redDice);
+
+        addStonePyramid(scene,
+                new Point(276, -119, -112),
+                52,
+                96,
+                pyramidStone);
+
         scene.lights.addAll(List.of(
                 new DirectionalLight(new Color(55, 50, 62), new Vector(-0.25, -0.72, -1)),
                 new PointLight(new Color(850, 760, 650), new Point(-245, 142, -170))
@@ -248,6 +277,132 @@ class BonusStage8Tests {
         ));
 
         return scene;
+    }
+
+    /**
+     * Adds a tilted cube built only from existing polygons.
+     * The cube replaces the large foreground white sphere.
+     * @param scene scene receiving the cube
+     * @param center cube center
+     * @param halfSize half edge size of the cube
+     * @param cubeMaterial material for the cube faces
+     */
+    private static void addTiltedDiceCube(
+            Scene scene,
+            Point center,
+            double halfSize,
+            Material cubeMaterial) {
+
+        Vector uDirection = new Vector(0.84, 0.18, -0.51).normalize();
+        Vector helperUp = new Vector(-0.10, 0.96, 0.24).normalize();
+        Vector wDirection = uDirection.crossProduct(helperUp).normalize();
+        Vector vDirection = wDirection.crossProduct(uDirection).normalize();
+
+        Vector u = uDirection.scale(halfSize);
+        Vector v = vDirection.scale(halfSize);
+        Vector w = wDirection.scale(halfSize);
+
+        Point p000 = cubeCorner(center, u, v, w, -1, -1, -1);
+        Point p100 = cubeCorner(center, u, v, w,  1, -1, -1);
+        Point p110 = cubeCorner(center, u, v, w,  1,  1, -1);
+        Point p010 = cubeCorner(center, u, v, w, -1,  1, -1);
+
+        Point p001 = cubeCorner(center, u, v, w, -1, -1,  1);
+        Point p101 = cubeCorner(center, u, v, w,  1, -1,  1);
+        Point p111 = cubeCorner(center, u, v, w,  1,  1,  1);
+        Point p011 = cubeCorner(center, u, v, w, -1,  1,  1);
+
+        scene.geometries.add(
+                new Polygon(p000, p100, p110, p010)
+                        .setEmission(new Color(150, 18, 15))
+                        .setMaterial(cubeMaterial),
+                new Polygon(p001, p011, p111, p101)
+                        .setEmission(new Color(210, 35, 28))
+                        .setMaterial(cubeMaterial),
+                new Polygon(p000, p001, p101, p100)
+                        .setEmission(new Color(180, 24, 20))
+                        .setMaterial(cubeMaterial),
+                new Polygon(p010, p110, p111, p011)
+                        .setEmission(new Color(225, 45, 35))
+                        .setMaterial(cubeMaterial),
+                new Polygon(p000, p010, p011, p001)
+                        .setEmission(new Color(165, 22, 20))
+                        .setMaterial(cubeMaterial),
+                new Polygon(p100, p101, p111, p110)
+                        .setEmission(new Color(230, 42, 34))
+                        .setMaterial(cubeMaterial)
+        );
+    }
+
+    /**
+     * Computes a tilted cube corner from three local cube axes.
+     * @param center cube center
+     * @param u first local axis
+     * @param v second local axis
+     * @param w third local axis
+     * @param su sign on first axis
+     * @param sv sign on second axis
+     * @param sw sign on third axis
+     * @return computed cube corner
+     */
+    private static Point cubeCorner(
+            Point center,
+            Vector u,
+            Vector v,
+            Vector w,
+            double su,
+            double sv,
+            double sw) {
+        return center
+                .add(u.scale(su))
+                .add(v.scale(sv))
+                .add(w.scale(sw));
+    }
+
+
+    /**
+     * Adds a pyramid built from triangles and one polygon base.
+     * The pyramid replaces the large foreground red sphere.
+     * @param scene scene receiving the pyramid
+     * @param baseCenter center of the square base
+     * @param halfBase half size of the square base
+     * @param height pyramid height
+     * @param material pyramid material
+     */
+    private static void addStonePyramid(
+            Scene scene,
+            Point baseCenter,
+            double halfBase,
+            double height,
+            Material material) {
+
+        Vector xAxis = new Vector(0.88, 0, 0.48).normalize().scale(halfBase);
+        Vector zAxis = new Vector(-0.48, 0, 0.88).normalize().scale(halfBase);
+
+        Point p1 = baseCenter.add(xAxis.scale(-1)).add(zAxis.scale(-1));
+        Point p2 = baseCenter.add(xAxis).add(zAxis.scale(-1));
+        Point p3 = baseCenter.add(xAxis).add(zAxis);
+        Point p4 = baseCenter.add(xAxis.scale(-1)).add(zAxis);
+
+        Point apex = baseCenter.add(new Vector(-7, height, -9));
+
+        scene.geometries.add(
+                new Triangle(p1, p2, apex)
+                        .setEmission(new Color(145, 92, 38))
+                        .setMaterial(material),
+                new Triangle(p2, p3, apex)
+                        .setEmission(new Color(195, 132, 55))
+                        .setMaterial(material),
+                new Triangle(p3, p4, apex)
+                        .setEmission(new Color(115, 74, 36))
+                        .setMaterial(material),
+                new Triangle(p4, p1, apex)
+                        .setEmission(new Color(172, 110, 48))
+                        .setMaterial(material),
+                new Polygon(p1, p4, p3, p2)
+                        .setEmission(new Color(90, 62, 36))
+                        .setMaterial(material)
+        );
     }
 
     /**
@@ -283,5 +438,16 @@ class BonusStage8Tests {
         builder.build()
                 .renderImage()
                 .writeToImage(fileName);
+    }
+
+    /** Main method to run verification renders from command line. */
+    public static void main(String[] args) {
+        BonusStage8Tests t = new BonusStage8Tests();
+        System.out.println("Running bonusComplexSceneFrontView...");
+        t.bonusComplexSceneFrontView();
+        System.out.println("Done: images/bonusStage8Front.png");
+        System.out.println("Running bonusComplexSceneLowDiagonalView...");
+        t.bonusComplexSceneLowDiagonalView();
+        System.out.println("Done: images/bonusStage8LowDiagonal.png");
     }
 }
