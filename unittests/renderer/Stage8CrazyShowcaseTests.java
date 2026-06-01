@@ -24,6 +24,7 @@ import scene.Scene;
  * Stage 8 crazy showcase render restored from the original May 25 version.
  */
 @SuppressWarnings("java:S109")
+@Disabled("Long-running showcase render; enable manually to regenerate stage8CrazyShowcase.png.")
 class Stage8CrazyShowcaseTests {
 
     /** Default constructor to satisfy JavaDoc generator. */

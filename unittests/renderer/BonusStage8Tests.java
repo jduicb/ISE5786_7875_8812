@@ -26,7 +26,7 @@ import scene.Scene;
  * from several camera angles.
  */
 @SuppressWarnings("java:S109")
-// @Disabled("Long-running bonus render tests; enable manually when regenerating showcase images.")
+@Disabled("Long-running bonus render tests; enable manually when regenerating showcase images.")
 class BonusStage8Tests {
 
     /** Default constructor to satisfy JavaDoc generator. */
@@ -129,10 +129,10 @@ class BonusStage8Tests {
         Material darkWall = new Material().setKD(0.64).setKS(0.22).setKR(0.04).setShininess(65);
         Material chrome = new Material().setKD(0.07).setKS(0.90).setKR(0.76).setShininess(280);
         Material blackChrome = new Material().setKD(0.08).setKS(0.86).setKR(new Double3(0.52, 0.56, 0.66)).setShininess(260);
-        Material glass = new Material().setKD(0.06).setKS(0.82).setKT(new Double3(0.64, 0.68, 0.72)).setKR(0.08).setShininess(260);
-        Material greenGlass = new Material().setKD(new Double3(0.04, 0.24, 0.08)).setKS(0.70).setKT(new Double3(0.08, 0.31, 0.10)).setKR(0.20).setShininess(210);
-        Material redGlass = new Material().setKD(new Double3(0.32, 0.04, 0.03)).setKS(0.74).setKT(new Double3(0.18, 0.03, 0.02)).setKR(0.25).setShininess(220);
-        Material blueGlass = new Material().setKD(new Double3(0.04, 0.08, 0.28)).setKS(0.76).setKT(new Double3(0.04, 0.10, 0.36)).setKR(0.22).setShininess(220);
+        Material glass = new Material().setKD(0.14).setKS(0.70).setKT(new Double3(0.20, 0.22, 0.24)).setKR(0.16).setShininess(220);
+        Material greenGlass = new Material().setKD(new Double3(0.07, 0.30, 0.10)).setKS(0.64).setKT(new Double3(0.02, 0.10, 0.04)).setKR(0.22).setShininess(200);
+        Material redGlass = new Material().setKD(new Double3(0.36, 0.05, 0.04)).setKS(0.74).setKT(new Double3(0.06, 0.01, 0.01)).setKR(0.28).setShininess(220);
+        Material blueGlass = new Material().setKD(new Double3(0.05, 0.10, 0.32)).setKS(0.76).setKT(new Double3(0.02, 0.04, 0.14)).setKR(0.25).setShininess(220);
         Material gold = new Material().setKD(new Double3(0.36, 0.26, 0.08)).setKS(0.76).setKR(new Double3(0.44, 0.31, 0.10)).setShininess(245);
         Material marble = new Material().setKD(0.48).setKS(0.36).setKR(0.17).setShininess(120);
         Material stone = new Material().setKD(0.62).setKS(0.28).setKR(0.07).setShininess(75);
@@ -145,10 +145,10 @@ class BonusStage8Tests {
                         .setEmission(new Color(34, 28, 34))
                         .setMaterial(mirrorFloor),
                 new Plane(new Point(0, 0, -455), Vector.AXIS_Z)
-                        .setEmission(new Color(92, 55, 63))
+                        .setEmission(new Color(48, 36, 48))
                         .setMaterial(darkWall),
                 new Plane(new Point(-330, 0, 0), Vector.AXIS_X)
-                        .setEmission(new Color(38, 30, 42))
+                        .setEmission(new Color(30, 27, 40))
                         .setMaterial(darkWall),
 
                 // Low volumetric platforms, intentionally cylinders rather than flat planes
@@ -163,10 +163,10 @@ class BonusStage8Tests {
                         .setMaterial(gold),
 
                 // Tall and tilted cylinders for strong 3D volume
-                new Cylinder(44, new Ray(new Point(-42, -102, -280), Vector.AXIS_Y), 236)
+                new Cylinder(44, new Ray(new Point(-42, -102, -280), new Vector(-0.48, 1.0, 0.05)), 236)
                         .setEmission(new Color(38, 39, 45))
                         .setMaterial(chrome),
-                new Cylinder(37, new Ray(new Point(-205, -118, -304), Vector.AXIS_Y), 216)
+                new Cylinder(37, new Ray(new Point(-205, -118, -304), new Vector(0.48, 1.0, -0.05)), 216)
                         .setEmission(new Color(94, 84, 79))
                         .setMaterial(stone),
                 new Cylinder(40, new Ray(new Point(116, -104, -246), new Vector(0.55, 1.0, -0.22)), 168)
@@ -177,17 +177,17 @@ class BonusStage8Tests {
                         .setMaterial(chrome),
 
                 new OrbitalRing(new Point(178, 16, -368), 88, 18, 32,
-                        new Color(108, 88, 50), gold),
+                        new Color(128, 94, 44), gold),
 
                 // Spheres in several depths, colors and optical behaviors
                 new Sphere(new Point(-35, -72, -118), 66)
                         .setEmission(new Color(92, 86, 78))
                         .setMaterial(chrome),
                 new Sphere(new Point(18, -86, -58), 54)
-                        .setEmission(new Color(145, 125, 95))
+                        .setEmission(new Color(86, 78, 68))
                         .setMaterial(glass),
                 new Sphere(new Point(-158, -76, -132), 50)
-                        .setEmission(new Color(18, 118, 45))
+                        .setEmission(new Color(12, 84, 36))
                         .setMaterial(greenGlass),
                 new Sphere(new Point(276, -87, -112), 39)
                         .setEmission(new Color(160, 20, 12))
@@ -253,23 +253,23 @@ class BonusStage8Tests {
     }
 
     /**
-     * Adds the exact lighting setup from Stage8CrazyShowcaseTests.
+     * Adds a tuned version of the Stage8CrazyShowcaseTests lighting setup.
      * @param scene scene receiving the lights
      */
     private static void addCrazyShowcaseStyleLights(Scene scene) {
         scene.lights.clear();
-        scene.lights.add(new PointLight(new Color(230, 210, 180), new Point(-260, 135, 110))
+        scene.lights.add(new PointLight(new Color(190, 170, 145), new Point(-260, 135, 110))
                 .setKl(0.00032)
                 .setKq(0.0000012));
-        scene.lights.add(new SpotLight(new Color(120, 155, 430), new Point(135, 120, -40), new Vector(-0.4, -0.55, -1.0))
+        scene.lights.add(new SpotLight(new Color(150, 190, 500), new Point(135, 120, -40), new Vector(-0.4, -0.55, -1.0))
                 .setKl(0.00018)
                 .setKq(0.0000010)
                 .setNarrowBeam(10));
-        scene.lights.add(new SpotLight(new Color(265, 170, 75), new Point(270, 88, 40), new Vector(-0.9, -0.45, -1.6))
+        scene.lights.add(new SpotLight(new Color(315, 205, 95), new Point(270, 88, 40), new Vector(-0.9, -0.45, -1.6))
                 .setKl(0.00025)
                 .setKq(0.0000011)
-                .setNarrowBeam(8));
-        scene.lights.add(new PointLight(new Color(165, 24, 14), new Point(242, -86, -46))
+                .setNarrowBeam(7));
+        scene.lights.add(new PointLight(new Color(145, 20, 12), new Point(242, -86, -46))
                 .setKl(0.00055)
                 .setKq(0.0000030));
         scene.lights.add(new DirectionalLight(new Color(14, 16, 22), new Vector(-0.25, -0.45, -1.0)));
