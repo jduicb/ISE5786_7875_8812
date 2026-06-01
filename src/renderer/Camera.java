@@ -241,10 +241,13 @@ public class Camera implements Cloneable {
      * @param yIndex pixel row
      */
     private void castRay(int xIndex, int yIndex) {
-        List<Ray> rays = constructRayBeam(xIndex, yIndex);
-        Color color = _rayTracer.traceRays(rays);
-        _imageWriter.writePixel(xIndex, yIndex, color);
-        pixelManager.pixelDone();
+        try {
+            List<Ray> rays = constructRayBeam(xIndex, yIndex);
+            Color color = _rayTracer.traceRays(rays);
+            _imageWriter.writePixel(xIndex, yIndex, color);
+        } finally {
+            pixelManager.pixelDone();
+        }
     }
 
     // ================== BUILDER CLASS ==================
@@ -419,7 +422,7 @@ public class Camera implements Cloneable {
 
             if (threads == -2) {
                 int cores = Runtime.getRuntime().availableProcessors() - SPARE_THREADS;
-                _camera.threadsCount = Math.max(1, cores);
+                _camera.threadsCount = cores <= 2 ? 1 : cores;
             } else {
                 _camera.threadsCount = threads;
             }

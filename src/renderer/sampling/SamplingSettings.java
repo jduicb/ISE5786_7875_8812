@@ -1,5 +1,7 @@
 package renderer.sampling;
 
+import primitives.Util;
+
 /**
  * Immutable configuration for two-dimensional sample generation.
  */
@@ -100,7 +102,7 @@ public final class SamplingSettings {
      * @return true when sampling is effectively disabled
      */
     public boolean isSingleSample() {
-        return sampleCount() == 1 || areaScale == 0;
+        return sampleCount() == 1 || Util.isZero(areaScale);
     }
 
     /**

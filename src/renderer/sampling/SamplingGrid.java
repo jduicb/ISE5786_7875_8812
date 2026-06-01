@@ -4,7 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Generates regular two-dimensional sample grids.
+ * Blackboard-like utility for generating two-dimensional sample offsets
+ * inside a configurable sampling area.
+ * <p>
+ * The generated offsets are reusable by beam-based effects such as
+ * anti-aliasing, depth of field, soft shadows, glossy reflection and
+ * diffuse transparency.
+ * </p>
  */
 public final class SamplingGrid {
     /** Private constructor to prevent instantiation. */

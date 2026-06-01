@@ -2,6 +2,7 @@ package renderer;
 
 import static java.awt.Color.BLUE;
 import static java.awt.Color.RED;
+import static java.awt.Color.WHITE;
 
 import org.junit.jupiter.api.Test;
 
@@ -118,6 +119,30 @@ class ShadowTests {
       setTrianglesSphereScene();
       _scene.lights.add(createSpotForTrianglesSpere());
       renderSceneToImage("shadowTrianglesSphere", false, false);
+   }
+
+   /**
+    * Produce a picture of a blue sphere in front of two triangles, lighted by a
+    * spotlight, to test shadows and Phong lighting.
+    */
+   @Test
+   void trianglesSphere() {
+      _scene.geometries
+              .add(
+                      new Triangle(new Point(-150, -150, -115), new Point(150, -150, -135), new Point(75, 75, -150))
+                              .setMaterial(new Material().setKS(0.8).setShininess(60)),
+                      new Triangle(new Point(-150, -150, -115), new Point(-70, 70, -140), new Point(75, 75, -150))
+                              .setMaterial(new Material().setKS(0.8).setShininess(60)),
+                      new Sphere(new Point(0, 0, -11), 30D)
+                              .setEmission(new Color(BLUE))
+                              .setMaterial(new Material().setKD(0.5).setKS(0.5).setShininess(30))
+              );
+      _scene.setAmbientLight(new AmbientLight(new Color(WHITE).scale(0.15)));
+      _scene.lights
+              .add(new SpotLight(new Color(700, 400, 400), new Point(40, 40, 115), new Vector(-1, -1, -4))
+                      .setKl(4E-4).setKq(2E-5));
+
+      renderSceneToImage("shadowTrianglesSphere2", false, false);
    }
 
    /**
