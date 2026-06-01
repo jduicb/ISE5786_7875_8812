@@ -45,3 +45,4 @@ images/
 ### Generated / local tool config ###
 doc/
 .claude/
+temp_docx_text.txt

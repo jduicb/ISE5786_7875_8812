@@ -319,8 +319,7 @@ public class Camera implements Cloneable {
          */
         public Builder setDirection(Point target) {
             this._bTarget = target;
-            // The instructions say: אם אין – יש לאתחל ל-Vector.AXIS_Y
-            // Assuming you have Vector.AXIS_Y, otherwise fallback to standard (0,1,0)
+            // Use the positive Y axis as the default up direction.
             this._bVUp = new Vector(0, 1, 0);
             return this;
         }
