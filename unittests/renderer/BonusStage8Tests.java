@@ -1,5 +1,7 @@
 package renderer;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -139,6 +141,19 @@ class BonusStage8Tests {
         Material darkStone = new Material().setKD(0.40).setKS(0.42).setKR(0.24).setShininess(155);
         Material crystal = new Material().setKD(0.10).setKS(0.82).setKT(new Double3(0.40, 0.35, 0.52)).setKR(0.16).setShininess(235);
 
+        Material redDice = new Material()
+                .setKD(new Double3(0.32, 0.04, 0.035))
+                .setKS(0.78)
+                .setKT(new Double3(0.20, 0.035, 0.03))
+                .setKR(0.0)
+                .setShininess(230);
+
+        Material pyramidStone = new Material()
+                .setKD(new Double3(0.70, 0.48, 0.22))
+                .setKS(0.34)
+                .setKR(0.04)
+                .setShininess(90);
+
         scene.geometries.add(
                 // Reflective room shell
                 new Plane(new Point(0, -120, 0), Vector.AXIS_Y)
@@ -247,7 +262,24 @@ class BonusStage8Tests {
                         .setMaterial(new Material().setKD(0.10).setKS(0.35).setShininess(70))
         );
 
+        addTiltedDiceCube(scene,
+                new Point(90, -72, -60),
+                30,
+                redDice);
+
+        addStonePyramid(scene,
+                new Point(250, -119, -55),
+                54,
+                102,
+                pyramidStone);
+
+        addPortalRing(scene, new Point(35, 15, -338), 126, 18, 13);
+        addPortalCrownSpikes(scene, new Point(35, 15, -344), 126, 18);
+        addCrystalShardCurtain(scene);
+        addControlledGlowParticles(scene);
+
         addCrazyShowcaseStyleLights(scene);
+        addPortalAccentLights(scene);
 
         return scene;
     }
@@ -399,6 +431,231 @@ class BonusStage8Tests {
                         .setEmission(new Color(90, 62, 36))
                         .setMaterial(material)
         );
+    }
+
+    /**
+     * Adds a portal ring built only from small spheres.
+     * @param scene scene receiving the portal
+     * @param center center of the ring
+     * @param radius ring radius
+     * @param count number of portal beads
+     * @param beadRadius radius of each bead
+     */
+    private static void addPortalRing(
+            Scene scene,
+            Point center,
+            double radius,
+            int count,
+            double beadRadius) {
+
+        Material portalGlass = new Material()
+                .setKD(new Double3(0.04, 0.06, 0.18))
+                .setKS(0.86)
+                .setKT(new Double3(0.22, 0.28, 0.58))
+                .setKR(new Double3(0.12, 0.16, 0.28))
+                .setShininess(260);
+
+        Material innerGlow = new Material()
+                .setKD(0.05)
+                .setKS(0.95)
+                .setKT(0.55)
+                .setKR(0.10)
+                .setShininess(300);
+
+        for (int i = 0; i < count; i++) {
+            double angle = 2.0 * Math.PI * i / count;
+
+            double x = radius * Math.cos(angle);
+            double y = radius * Math.sin(angle);
+
+            Point beadCenter = center.add(new Vector(x, y, 0));
+
+            Color beadColor;
+            if (i % 6 == 0) {
+                beadColor = new Color(230, 120, 35);
+            } else if (i % 3 == 0) {
+                beadColor = new Color(90, 60, 210);
+            } else {
+                beadColor = new Color(35, 85, 230);
+            }
+
+            scene.geometries.add(
+                    new Sphere(beadCenter, beadRadius)
+                            .setEmission(beadColor)
+                            .setMaterial(portalGlass)
+            );
+
+            if (i % 2 == 0) {
+                Point innerBead = center.add(new Vector(
+                        radius * 0.68 * Math.cos(angle),
+                        radius * 0.68 * Math.sin(angle),
+                        7));
+
+                scene.geometries.add(
+                        new Sphere(innerBead, beadRadius * 0.43)
+                                .setEmission(new Color(55, 155, 255))
+                                .setMaterial(innerGlow)
+                );
+            }
+        }
+
+        scene.geometries.add(
+                new Sphere(center.add(new Vector(0, 0, 9)), 34)
+                        .setEmission(new Color(18, 48, 95))
+                        .setMaterial(new Material()
+                                .setKD(0.04)
+                                .setKS(0.80)
+                                .setKT(0.68)
+                                .setKR(0.14)
+                        .setShininess(260))
+        );
+    }
+
+    /**
+     * Adds transparent triangular portal spikes behind the ring.
+     * @param scene scene receiving the spikes
+     * @param center portal center
+     * @param radius portal radius
+     * @param count number of ring divisions
+     */
+    private static void addPortalCrownSpikes(
+            Scene scene,
+            Point center,
+            double radius,
+            int count) {
+
+        Material spikeMaterial = new Material()
+                .setKD(0.05)
+                .setKS(0.75)
+                .setKT(0.36)
+                .setKR(0.08)
+                .setShininess(220);
+
+        for (int i = 0; i < count; i += 2) {
+            double a1 = 2.0 * Math.PI * i / count;
+            double a2 = 2.0 * Math.PI * (i + 1) / count;
+            double mid = (a1 + a2) / 2.0;
+
+            Point p1 = center.add(new Vector(
+                    radius * 0.88 * Math.cos(a1),
+                    radius * 0.88 * Math.sin(a1),
+                    -8));
+
+            Point p2 = center.add(new Vector(
+                    radius * 0.88 * Math.cos(a2),
+                    radius * 0.88 * Math.sin(a2),
+                    -8));
+
+            Point tip = center.add(new Vector(
+                    radius * 1.16 * Math.cos(mid),
+                    radius * 1.16 * Math.sin(mid),
+                    -16));
+
+            Color color = i % 4 == 0
+                    ? new Color(80, 160, 255)
+                    : new Color(120, 65, 210);
+
+            scene.geometries.add(
+                    new Triangle(p1, p2, tip)
+                            .setEmission(color)
+                            .setMaterial(spikeMaterial)
+            );
+        }
+    }
+
+    /** Adds a few transparent crystal shards near the portal. */
+    private static void addCrystalShardCurtain(Scene scene) {
+        Material crystal = new Material()
+                .setKD(0.05)
+                .setKS(0.90)
+                .setKT(0.52)
+                .setKR(0.13)
+                .setShininess(240);
+
+        scene.geometries.add(
+                new Triangle(
+                        new Point(-210, -96, -372),
+                        new Point(-168, -82, -390),
+                        new Point(-192, 42, -365))
+                        .setEmission(new Color(45, 95, 170))
+                        .setMaterial(crystal),
+
+                new Triangle(
+                        new Point(-142, -108, -386),
+                        new Point(-92, -88, -360),
+                        new Point(-118, 62, -374))
+                        .setEmission(new Color(75, 60, 190))
+                        .setMaterial(crystal),
+
+                new Triangle(
+                        new Point(118, -104, -382),
+                        new Point(172, -92, -364),
+                        new Point(148, 50, -374))
+                        .setEmission(new Color(36, 130, 210))
+                        .setMaterial(crystal),
+
+                new Triangle(
+                        new Point(198, -112, -386),
+                        new Point(246, -88, -368),
+                        new Point(224, 38, -398))
+                        .setEmission(new Color(150, 75, 205))
+                        .setMaterial(crystal),
+
+                new Triangle(
+                        new Point(258, -104, -356),
+                        new Point(296, -88, -380),
+                        new Point(274, 28, -368))
+                        .setEmission(new Color(205, 112, 42))
+                        .setMaterial(crystal)
+        );
+    }
+
+    /** Adds deterministic glowing particles around the portal. */
+    private static void addControlledGlowParticles(Scene scene) {
+        Material sparkMaterial = new Material()
+                .setKD(0.02)
+                .setKS(0.95)
+                .setKR(0.05)
+                .setShininess(300);
+
+        for (int i = 0; i < 24; i++) {
+            double x = -190 + (i * 37) % 380;
+            double y = -92 + (i * 53) % 184;
+            double z = -235 - (i * 29) % 145;
+
+            double radius = 1.4 + (i % 4) * 0.45;
+
+            Color color = i % 5 == 0
+                    ? new Color(255, 170, 70)
+                    : new Color(90, 165, 255);
+
+            scene.geometries.add(
+                    new Sphere(new Point(x, y, z), radius)
+                            .setEmission(color)
+                            .setMaterial(sparkMaterial)
+            );
+        }
+    }
+
+    /** Adds controlled colored lights around the portal. */
+    private static void addPortalAccentLights(Scene scene) {
+        scene.lights.addAll(List.of(
+                new PointLight(new Color(55, 75, 250), new Point(-92, 112, -320))
+                        .setKl(0.00080)
+                        .setKq(0.0000032),
+
+                new PointLight(new Color(230, 95, 35), new Point(164, 92, -316))
+                        .setKl(0.00090)
+                        .setKq(0.0000035),
+
+                new SpotLight(
+                        new Color(90, 130, 260),
+                        new Point(35, 36, -180),
+                        new Vector(0, -0.16, -1))
+                        .setKl(0.00080)
+                        .setKq(0.0000030)
+                        .setNarrowBeam(16)
+        ));
     }
 
 
