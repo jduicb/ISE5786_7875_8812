@@ -47,8 +47,8 @@ class BonusStage8Tests {
         renderShowcaseScene("bonusStage8Front",
                 new Point(0, 80, 760),
                 new Point(0, -35, -230),
-                620,
-                360,
+                800,
+                462,
                 780,
                 0);
     }
@@ -162,64 +162,64 @@ class BonusStage8Tests {
                 new Plane(new Point(0, 0, -455), Vector.AXIS_Z)
                         .setEmission(new Color(48, 36, 48))
                         .setMaterial(darkWall),
-                new Plane(new Point(-330, 0, 0), Vector.AXIS_X)
+                new Plane(new Point(-380, 0, 0), Vector.AXIS_X)
                         .setEmission(new Color(30, 27, 40))
                         .setMaterial(darkWall),
 
                 // Low volumetric platforms, intentionally cylinders rather than flat planes
-                new Cylinder(124, new Ray(new Point(-118, -120, -268), Vector.AXIS_Y), 20)
+                new Cylinder(124, new Ray(new Point(-152, -120, -268), Vector.AXIS_Y), 20)
                         .setEmission(new Color(28, 26, 30))
                         .setMaterial(darkStone),
-                new Cylinder(136, new Ray(new Point(158, -120, -250), Vector.AXIS_Y), 22)
+                new Cylinder(136, new Ray(new Point(138, -120, -250), Vector.AXIS_Y), 22)
                         .setEmission(new Color(64, 56, 46))
                         .setMaterial(marble),
-                new Cylinder(90, new Ray(new Point(260, -120, -338), Vector.AXIS_Y), 18)
+                new Cylinder(90, new Ray(new Point(306, -120, -338), Vector.AXIS_Y), 18)
                         .setEmission(new Color(78, 64, 38))
                         .setMaterial(gold),
 
                 // Tall and tilted cylinders for strong 3D volume
-                new Cylinder(44, new Ray(new Point(-42, -102, -280), new Vector(-0.48, 1.0, 0.05)), 236)
+                new Cylinder(44, new Ray(new Point(-92, -102, -280), new Vector(-0.48, 1.0, 0.05)), 236)
                         .setEmission(new Color(38, 39, 45))
                         .setMaterial(chrome),
-                new Cylinder(37, new Ray(new Point(-205, -118, -304), new Vector(0.48, 1.0, -0.05)), 216)
+                new Cylinder(37, new Ray(new Point(-258, -118, -304), new Vector(0.48, 1.0, -0.05)), 216)
                         .setEmission(new Color(94, 84, 79))
                         .setMaterial(stone),
-                new Cylinder(40, new Ray(new Point(116, -104, -246), new Vector(0.55, 1.0, -0.22)), 168)
+                new Cylinder(40, new Ray(new Point(156, -104, -246), new Vector(0.55, 1.0, -0.22)), 168)
                         .setEmission(new Color(20, 33, 60))
                         .setMaterial(blackChrome),
-                new Cylinder(28, new Ray(new Point(-282, -118, -220), new Vector(-0.16, 1.0, -0.03)), 120)
+                new Cylinder(28, new Ray(new Point(-326, -118, -220), new Vector(-0.16, 1.0, -0.03)), 120)
                         .setEmission(new Color(74, 50, 42))
                         .setMaterial(chrome),
 
-                new OrbitalRing(new Point(178, 16, -368), 88, 18, 32,
+                new OrbitalRing(new Point(216, 16, -368), 88, 18, 32,
                         new Color(128, 94, 44), gold),
 
                 // Spheres in several depths, colors and optical behaviors
-                new Sphere(new Point(-35, -72, -118), 66)
+                new Sphere(new Point(-72, -72, -128), 66)
                         .setEmission(new Color(92, 86, 78))
                         .setMaterial(chrome),
-                new Sphere(new Point(18, -86, -58), 54)
+                new Sphere(new Point(34, -86, -48), 54)
                         .setEmission(new Color(86, 78, 68))
                         .setMaterial(glass),
-                new Sphere(new Point(-158, -76, -132), 50)
+                new Sphere(new Point(-218, -76, -132), 50)
                         .setEmission(new Color(12, 84, 36))
                         .setMaterial(greenGlass),
-                new Sphere(new Point(276, -87, -112), 39)
+                new Sphere(new Point(330, -87, -96), 39)
                         .setEmission(new Color(160, 20, 12))
                         .setMaterial(redGlass),
-                new Sphere(new Point(92, -69, -295), 39)
+                new Sphere(new Point(124, -69, -295), 39)
                         .setEmission(new Color(190, 136, 18))
                         .setMaterial(gold),
-                new Sphere(new Point(226, -50, -344), 57)
+                new Sphere(new Point(270, -50, -344), 57)
                         .setEmission(new Color(190, 135, 45))
                         .setMaterial(gold),
-                new Sphere(new Point(132, -42, -314), 30)
+                new Sphere(new Point(162, -42, -314), 30)
                         .setEmission(new Color(135, 125, 108))
                         .setMaterial(glass),
-                new Sphere(new Point(-84, -47, -215), 27)
+                new Sphere(new Point(-118, -47, -215), 27)
                         .setEmission(new Color(25, 27, 34))
                         .setMaterial(blackChrome),
-                new Sphere(new Point(-235, -72, -208), 25)
+                new Sphere(new Point(-292, -72, -208), 25)
                         .setEmission(new Color(160, 155, 145))
                         .setMaterial(chrome),
                 new Sphere(new Point(15, -25, -378), 26)
@@ -228,47 +228,47 @@ class BonusStage8Tests {
 
                 // Stage-like flat geometry is kept secondary, mostly for all-geometry coverage
                 new Triangle(
-                        new Point(-245, -116, -350),
-                        new Point(-165, -116, -350),
-                        new Point(-205, 96, -350))
+                        new Point(-300, -116, -350),
+                        new Point(-210, -116, -350),
+                        new Point(-255, 96, -350))
                         .setEmission(new Color(73, 66, 46))
                         .setMaterial(stone),
                 new Triangle(
-                        new Point(170, -116, -355),
-                        new Point(252, -116, -355),
-                        new Point(211, -22, -320))
+                        new Point(210, -116, -355),
+                        new Point(302, -116, -355),
+                        new Point(256, -22, -320))
                         .setEmission(new Color(10, 10, 13))
                         .setMaterial(blackChrome),
                 new Polygon(
-                        new Point(205, -12, -382),
-                        new Point(292, 2, -382),
-                        new Point(278, 82, -382),
-                        new Point(190, 68, -382))
+                        new Point(250, -12, -382),
+                        new Point(342, 2, -382),
+                        new Point(328, 82, -382),
+                        new Point(235, 68, -382))
                         .setEmission(new Color(78, 58, 118))
                         .setMaterial(crystal),
 
                 // Visible glowing markers at light positions, using regular spheres only
-                new Sphere(new Point(-245, 142, -170), 11)
+                new Sphere(new Point(-304, 142, -170), 11)
                         .setEmission(new Color(255, 245, 230))
                         .setMaterial(new Material().setKD(0.10).setKS(0.45).setShininess(90)),
-                new Sphere(new Point(76, 132, -395), 10)
+                new Sphere(new Point(88, 132, -395), 10)
                         .setEmission(new Color(70, 70, 255))
                         .setMaterial(new Material().setKD(0.08).setKS(0.50).setShininess(90)),
-                new Sphere(new Point(287, 120, -225), 11)
+                new Sphere(new Point(344, 120, -225), 11)
                         .setEmission(new Color(255, 204, 72))
                         .setMaterial(new Material().setKD(0.10).setKS(0.45).setShininess(90)),
-                new Sphere(new Point(304, -64, -125), 7)
+                new Sphere(new Point(360, -64, -125), 7)
                         .setEmission(new Color(255, 38, 20))
                         .setMaterial(new Material().setKD(0.10).setKS(0.35).setShininess(70))
         );
 
         addTiltedDiceCube(scene,
-                new Point(90, -72, -60),
+                new Point(152, -72, -42),
                 30,
                 redDice);
 
         addStonePyramid(scene,
-                new Point(250, -119, -55),
+                new Point(304, -119, -46),
                 54,
                 102,
                 pyramidStone);
@@ -574,37 +574,37 @@ class BonusStage8Tests {
 
         scene.geometries.add(
                 new Triangle(
-                        new Point(-210, -96, -372),
-                        new Point(-168, -82, -390),
-                        new Point(-192, 42, -365))
+                        new Point(-270, -96, -372),
+                        new Point(-222, -82, -390),
+                        new Point(-250, 42, -365))
                         .setEmission(new Color(45, 95, 170))
                         .setMaterial(crystal),
 
                 new Triangle(
-                        new Point(-142, -108, -386),
-                        new Point(-92, -88, -360),
-                        new Point(-118, 62, -374))
+                        new Point(-192, -108, -386),
+                        new Point(-132, -88, -360),
+                        new Point(-164, 62, -374))
                         .setEmission(new Color(75, 60, 190))
                         .setMaterial(crystal),
 
                 new Triangle(
-                        new Point(118, -104, -382),
-                        new Point(172, -92, -364),
-                        new Point(148, 50, -374))
+                        new Point(150, -104, -382),
+                        new Point(214, -92, -364),
+                        new Point(184, 50, -374))
                         .setEmission(new Color(36, 130, 210))
                         .setMaterial(crystal),
 
                 new Triangle(
-                        new Point(198, -112, -386),
-                        new Point(246, -88, -368),
-                        new Point(224, 38, -398))
+                        new Point(250, -112, -386),
+                        new Point(308, -88, -368),
+                        new Point(280, 38, -398))
                         .setEmission(new Color(150, 75, 205))
                         .setMaterial(crystal),
 
                 new Triangle(
-                        new Point(258, -104, -356),
-                        new Point(296, -88, -380),
-                        new Point(274, 28, -368))
+                        new Point(324, -104, -356),
+                        new Point(368, -88, -380),
+                        new Point(344, 28, -368))
                         .setEmission(new Color(205, 112, 42))
                         .setMaterial(crystal)
         );
