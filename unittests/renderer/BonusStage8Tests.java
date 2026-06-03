@@ -122,7 +122,7 @@ class BonusStage8Tests {
      * </p>
      * @return the configured bonus scene
      */
-    private static Scene createShowcaseScene() {
+    public static Scene createShowcaseScene() {
         Scene scene = new Scene("Stage 8 chrome and glass showcase")
                 .setBackground(new Color(7, 8, 13))
                 .setAmbientLight(new AmbientLight(new Color(10, 10, 14)));
@@ -666,7 +666,7 @@ class BonusStage8Tests {
      * </p>
      * @return the configured portal showcase scene
      */
-    private static Scene createPortalShowcaseScene() {
+    public static Scene createPortalShowcaseScene() {
         Scene scene = createShowcaseScene();
 
         Material portalBead = new Material()
@@ -842,3 +842,5 @@ class BonusStage8Tests {
         System.out.println("Done: images/bonusStage8PortalLowDiagonal.png");
     }
 }
+
+

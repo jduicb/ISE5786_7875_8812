@@ -10,6 +10,7 @@ import geometries.impl.Polygon;
 import geometries.impl.Sphere;
 import geometries.impl.Triangle;
 import geometries.impl.Tube;
+import geometries.impl.OrbitalRing;
 import lighting.AmbientLight;
 import lighting.DirectionalLight;
 import lighting.PointLight;
@@ -86,166 +87,12 @@ class Mp01AntiAliasingTests {
     }
 
     /**
-     * Builds a rich MP01 scene based on the Stage 8 showcase, with extra
-     * high-frequency geometry that makes anti-aliasing easy to see.
-     * @return configured MP01 anti-aliasing showcase scene
+     * Use the Bonus Stage 8 showcase scene for MP01 anti-aliasing renders.
+     * The shared scene is provided by `BonusStage8Tests.createShowcaseScene()`.
+     * @return configured scene to render for MP01
      */
     private static Scene createRichAaScene() {
-        Scene scene = new Scene("MP01 rich anti-aliasing showcase")
-                .setBackground(new Color(5, 6, 10))
-                .setAmbientLight(new AmbientLight(new Color(12, 12, 15)));
-
-        Material darkWall = new Material().setKD(0.74).setKS(0.16).setKR(0.02).setShininess(45);
-        Material mirrorFloor = new Material().setKD(0.34).setKS(0.48).setKR(0.18).setShininess(150);
-        Material chrome = new Material().setKD(0.12).setKS(0.74).setKR(0.34).setShininess(220);
-        Material blackChrome = new Material().setKD(0.14).setKS(0.70).setKR(new Double3(0.22, 0.24, 0.28)).setShininess(210);
-        Material glass = new Material().setKD(0.12).setKS(0.64).setKT(new Double3(0.18, 0.20, 0.22)).setKR(0.04).setShininess(190);
-        Material coloredGlass = new Material().setKD(0.22).setKS(0.56).setKT(0.12).setKR(0.08).setShininess(160);
-        Material gold = new Material().setKD(new Double3(0.36, 0.27, 0.09)).setKS(0.66).setKR(new Double3(0.22, 0.16, 0.06)).setShininess(200);
-        Material redGlass = new Material().setKD(new Double3(0.30, 0.06, 0.04)).setKS(0.62).setKT(new Double3(0.08, 0.02, 0.01)).setKR(0.10).setShininess(170);
-        Material greenGlass = new Material().setKD(new Double3(0.06, 0.26, 0.09)).setKS(0.60).setKT(new Double3(0.03, 0.12, 0.04)).setKR(0.09).setShininess(165);
-        Material blueGlass = new Material().setKD(new Double3(0.05, 0.10, 0.32)).setKS(0.62).setKT(new Double3(0.02, 0.06, 0.16)).setKR(0.10).setShininess(170);
-        Material marble = new Material().setKD(0.52).setKS(0.32).setKR(0.08).setShininess(105);
-        Material stone = new Material().setKD(0.70).setKS(0.20).setKR(0.03).setShininess(70);
-        Material darkStone = new Material().setKD(0.48).setKS(0.34).setKR(0.12).setShininess(140);
-        Material stripeMaterial = new Material().setKD(0.88).setKS(0.04).setShininess(8);
-        Material panelMaterial = new Material().setKD(0.58).setKS(0.28).setKR(0.05).setShininess(90);
-
-        scene.geometries.add(
-                new Plane(new Point(0, -120, 0), Vector.AXIS_Y)
-                        .setEmission(new Color(20, 20, 24))
-                        .setMaterial(mirrorFloor),
-                new Plane(new Point(0, 0, -455), Vector.AXIS_Z)
-                        .setEmission(new Color(14, 15, 22))
-                        .setMaterial(darkWall),
-                new Plane(new Point(-330, 0, 0), Vector.AXIS_X)
-                        .setEmission(new Color(13, 17, 24))
-                        .setMaterial(darkWall),
-                new Plane(new Point(330, 0, 0), Vector.AXIS_X)
-                        .setEmission(new Color(16, 14, 21))
-                        .setMaterial(darkWall),
-
-                new Cylinder(120, new Ray(new Point(-115, -120, -268), Vector.AXIS_Y), 18)
-                        .setEmission(new Color(26, 24, 27))
-                        .setMaterial(darkStone),
-                new Cylinder(132, new Ray(new Point(158, -120, -250), Vector.AXIS_Y), 20)
-                        .setEmission(new Color(63, 55, 45))
-                        .setMaterial(marble),
-                new Cylinder(86, new Ray(new Point(256, -120, -335), Vector.AXIS_Y), 16)
-                        .setEmission(new Color(74, 61, 38))
-                        .setMaterial(gold),
-
-                new Cylinder(43, new Ray(new Point(-42, -102, -280), Vector.AXIS_Y), 235)
-                        .setEmission(new Color(38, 39, 44))
-                        .setMaterial(chrome),
-                new Cylinder(36, new Ray(new Point(-205, -118, -300), Vector.AXIS_Y), 215)
-                        .setEmission(new Color(92, 82, 78))
-                        .setMaterial(stone),
-                new Cylinder(39, new Ray(new Point(113, -103, -245), new Vector(0.55, 1.0, -0.22)), 165)
-                        .setEmission(new Color(20, 32, 58))
-                        .setMaterial(blackChrome),
-                new Cylinder(28, new Ray(new Point(-282, -118, -220), new Vector(-0.16, 1.0, -0.03)), 120)
-                        .setEmission(new Color(75, 50, 42))
-                        .setMaterial(chrome),
-
-                new Tube(5.5, new Ray(new Point(-320, 54, -404), new Vector(1, 0.06, 0.02)))
-                        .setEmission(new Color(22, 28, 54))
-                        .setMaterial(chrome),
-                new Tube(3.4, new Ray(new Point(-310, 86, -408), new Vector(1, -0.18, 0.02)))
-                        .setEmission(new Color(205, 210, 232))
-                        .setMaterial(chrome),
-
-                new Sphere(new Point(-35, -72, -118), 66)
-                        .setEmission(new Color(92, 86, 78))
-                        .setMaterial(chrome),
-                new Sphere(new Point(18, -86, -58), 54)
-                        .setEmission(new Color(145, 125, 95))
-                        .setMaterial(glass),
-                new Sphere(new Point(-158, -76, -132), 50)
-                        .setEmission(new Color(18, 118, 45))
-                        .setMaterial(greenGlass),
-                new Sphere(new Point(276, -87, -112), 39)
-                        .setEmission(new Color(160, 20, 12))
-                        .setMaterial(redGlass),
-                new Sphere(new Point(92, -69, -295), 39)
-                        .setEmission(new Color(190, 136, 18))
-                        .setMaterial(gold),
-                new Sphere(new Point(222, -50, -344), 57)
-                        .setEmission(new Color(190, 135, 45))
-                        .setMaterial(gold),
-                new Sphere(new Point(132, -42, -314), 30)
-                        .setEmission(new Color(135, 125, 108))
-                        .setMaterial(glass),
-                new Sphere(new Point(-84, -47, -215), 27)
-                        .setEmission(new Color(25, 27, 34))
-                        .setMaterial(blackChrome),
-                new Sphere(new Point(-235, -72, -208), 25)
-                        .setEmission(new Color(160, 155, 145))
-                        .setMaterial(chrome),
-                new Sphere(new Point(15, -25, -378), 26)
-                        .setEmission(new Color(20, 42, 150))
-                        .setMaterial(blueGlass),
-
-                new Triangle(
-                        new Point(-245, -116, -350),
-                        new Point(-165, -116, -350),
-                        new Point(-205, 96, -350))
-                        .setEmission(new Color(73, 66, 46))
-                        .setMaterial(stone),
-                new Triangle(
-                        new Point(170, -116, -355),
-                        new Point(252, -116, -355),
-                        new Point(211, -22, -320))
-                        .setEmission(new Color(10, 10, 13))
-                        .setMaterial(blackChrome),
-                new Polygon(
-                        new Point(205, -12, -382),
-                        new Point(292, 2, -382),
-                        new Point(278, 82, -382),
-                        new Point(190, 68, -382))
-                        .setEmission(new Color(76, 58, 116))
-                        .setMaterial(coloredGlass),
-
-                new Sphere(new Point(-245, 142, -170), 11)
-                        .setEmission(new Color(255, 245, 230))
-                        .setMaterial(new Material().setKD(0.10).setKS(0.45).setShininess(90)),
-                new Sphere(new Point(76, 132, -395), 10)
-                        .setEmission(new Color(70, 70, 255))
-                        .setMaterial(new Material().setKD(0.08).setKS(0.50).setShininess(90)),
-                new Sphere(new Point(287, 120, -225), 11)
-                        .setEmission(new Color(255, 204, 72))
-                        .setMaterial(new Material().setKD(0.10).setKS(0.45).setShininess(90)),
-                new Sphere(new Point(304, -64, -125), 7)
-                        .setEmission(new Color(255, 38, 20))
-                        .setMaterial(new Material().setKD(0.10).setKS(0.35).setShininess(70))
-        );
-
-        addBackgroundGrid(scene, stripeMaterial);
-        addDiagonalPanels(scene, panelMaterial);
-        addFloorAliasingPattern(scene, stripeMaterial);
-
-        scene.lights.addAll(List.of(
-                new DirectionalLight(new Color(55, 50, 62), new Vector(-0.25, -0.72, -1)),
-                new PointLight(new Color(850, 760, 650), new Point(-245, 142, -170))
-                        .setKl(0.00028)
-                        .setKq(0.0000011),
-                new PointLight(new Color(130, 150, 980), new Point(76, 132, -395))
-                        .setKl(0.00022)
-                        .setKq(0.0000010),
-                new PointLight(new Color(980, 650, 210), new Point(287, 120, -225))
-                        .setKl(0.00024)
-                        .setKq(0.0000010),
-                new SpotLight(new Color(720, 70, 38), new Point(304, -64, -125), new Vector(-0.55, -0.30, -1.2))
-                        .setKl(0.00018)
-                        .setKq(0.0000009)
-                        .setNarrowBeam(7),
-                new SpotLight(new Color(480, 640, 980), new Point(-190, 60, 70), new Vector(1.1, -0.8, -2.4))
-                        .setKl(0.00020)
-                        .setKq(0.0000011)
-                        .setNarrowBeam(10)
-        ));
-
-        return scene;
+        return BonusStage8Tests.createShowcaseScene();
     }
 
     /**

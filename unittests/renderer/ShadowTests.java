@@ -120,7 +120,7 @@ class ShadowTests {
       _scene.lights.add(createSpotForTrianglesSpere());
       renderSceneToImage("shadowTrianglesSphere", false, false);
    }
-
+   
    /**
     * Produce a picture of a blue sphere in front of two triangles, lighted by a
     * spotlight, to test shadows and Phong lighting.
@@ -152,8 +152,9 @@ class ShadowTests {
    private static SpotLight createSpotForTrianglesSpere() {
       return new SpotLight(new Color(700, 400, 400),
               new Point(40, 40, 115),
-              new Vector(-1, -1, -4)) // Aims perfectly at the center of the platform
-              .setKl(1E-5).setKq(1.5E-7).setNarrowBeam(50);
+              new Vector(-0.8, -0.9, -3))
+              .setKl(0.0001).setKq(0.000001)
+              .setNarrowBeam(50);
    }
 
    /**
