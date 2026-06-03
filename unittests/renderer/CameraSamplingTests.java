@@ -89,6 +89,11 @@ class CameraSamplingTests {
                 .setSamplingAreaScale(0.75)
                 .setSamplingPattern(SamplingPattern.GRID)
                 .setSamplingShape(SamplingShape.RECTANGLE)
+                .setAdaptiveSuperSampling(4, 10)
+                .disableAdaptiveSuperSampling()
+                .setAdaptiveEnabled(true)
+                .setAdaptiveDepth(4)
+                .setAdaptiveColorTolerance(10)
                 .setMultithreading(0)
                 .setMultithreading(-1)
                 .setMultithreading(-2)
@@ -106,6 +111,14 @@ class CameraSamplingTests {
                 "Sampling rows must be positive");
         assertThrows(IllegalArgumentException.class, () -> baseBuilder().setSamplingAreaScale(-1),
                 "Sampling area scale cannot be negative");
+        assertThrows(IllegalArgumentException.class, () -> baseBuilder().setAdaptiveSuperSampling(-1, 10),
+                "Adaptive depth cannot be negative");
+        assertThrows(IllegalArgumentException.class, () -> baseBuilder().setAdaptiveSuperSampling(4, -1),
+                "Adaptive color threshold cannot be negative");
+        assertThrows(IllegalArgumentException.class, () -> baseBuilder().setAdaptiveDepth(-1),
+                "Adaptive depth cannot be negative");
+        assertThrows(IllegalArgumentException.class, () -> baseBuilder().setAdaptiveColorTolerance(-1),
+                "Adaptive color tolerance cannot be negative");
         assertThrows(IllegalArgumentException.class, () -> baseBuilder().setMultithreading(-3),
                 "Only -2, -1, 0, and positive thread counts are supported");
         assertThrows(IllegalArgumentException.class, () -> baseBuilder().setDebugPrint(-1),

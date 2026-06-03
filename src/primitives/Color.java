@@ -138,6 +138,15 @@ public final class Color {
    }
 
    /**
+    * Calculates the maximum absolute RGB component difference between two colors.
+    * @param  other the color to compare with
+    * @return       maximum absolute difference among the RGB components
+    */
+   public double difference(Color other) {
+      return _rgb.difference(other._rgb);
+   }
+
+   /**
     * Tolerant equality based on {@code DELTA} per RGB component.
     * Intended for floating-point comparisons in rendering and tests.
     * <p>

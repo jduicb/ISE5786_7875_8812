@@ -12,6 +12,7 @@ import primitives.Vector;
 import primitives.Util;
 import renderer.sampling.RayBeamFactory;
 import renderer.sampling.SamplePoint;
+import renderer.sampling.SamplingArea;
 import renderer.sampling.SamplingGrid;
 import renderer.sampling.SamplingPattern;
 import renderer.sampling.SamplingSettings;
@@ -98,7 +99,7 @@ public class Camera implements Cloneable {
      * @return ray from {@code p0} through the pixel centre
      */
     public Ray constructRay(int xIndex, int yIndex) {
-        Point pPixel = constructPixelCenter(xIndex, yIndex);
+        Point pPixel = constructPixelPoint(xIndex, yIndex, 0, 0);
         return new Ray(_p0, pPixel.subtract(_p0));
     }
 
@@ -123,9 +124,20 @@ public class Camera implements Cloneable {
      * @return pixel center point
      */
     private Point constructPixelCenter(int xIndex, int yIndex) {
-        // Calculate offset from the center
-        double xJ = (xIndex - (_nX - 1) / 2.0) * _pW;
-        double yI = ((_nY - 1) / 2.0 - yIndex) * _pH;
+        return constructPixelPoint(xIndex, yIndex, 0, 0);
+    }
+
+    /**
+     * Calculates a point inside a pixel on the view plane.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
+     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
+     * @return requested point inside the pixel
+     */
+    private Point constructPixelPoint(int xIndex, int yIndex, double offsetX, double offsetY) {
+        double xJ = (xIndex - (_nX - 1) / 2.0 + offsetX) * _pW;
+        double yI = ((_nY - 1) / 2.0 - yIndex + offsetY) * _pH;
 
         Point pPixel = _pCenter;
         if (!Util.isZero(xJ)) {
@@ -136,6 +148,19 @@ public class Camera implements Cloneable {
         }
 
         return pPixel;
+    }
+
+    /**
+     * Constructs a ray through a specific offset inside a pixel.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
+     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
+     * @return ray from {@code p0} through the requested pixel sample
+     */
+    private Ray constructRay(int xIndex, int yIndex, double offsetX, double offsetY) {
+        Point pPixel = constructPixelPoint(xIndex, yIndex, offsetX, offsetY);
+        return new Ray(_p0, pPixel.subtract(_p0));
     }
 
     /**
@@ -242,12 +267,27 @@ public class Camera implements Cloneable {
      */
     private void castRay(int xIndex, int yIndex) {
         try {
-            List<Ray> rays = constructRayBeam(xIndex, yIndex);
-            Color color = _rayTracer.traceRays(rays);
+            Color color = samplingSettings.isAdaptiveEnabled()
+                    ? castAdaptiveSuperSamplingRay(xIndex, yIndex)
+                    : _rayTracer.traceRays(constructRayBeam(xIndex, yIndex));
             _imageWriter.writePixel(xIndex, yIndex, color);
         } finally {
             pixelManager.pixelDone();
         }
+    }
+
+    /**
+     * Casts an adaptively sampled ray beam through one pixel.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     * @return adaptive averaged color
+     */
+    private Color castAdaptiveSuperSamplingRay(int xIndex, int yIndex) {
+        SamplingArea area = SamplingArea.fromPixel(samplingSettings, _pW, _pH);
+        AdaptiveSuperSampler sampler = new AdaptiveSuperSampler(area,
+                sample -> _rayTracer.traceRay(constructRay(xIndex, yIndex, sample.dx(), sample.dy())));
+
+        return sampler.samplePixel();
     }
 
     // ================== BUILDER CLASS ==================
@@ -406,6 +446,72 @@ public class Camera implements Cloneable {
          */
         public Builder setSamplingShape(SamplingShape shape) {
             _camera.samplingSettings = _camera.samplingSettings.setShape(shape);
+            return this;
+        }
+
+        /**
+         * Sets all sampling settings at once.
+         * @param settings sampling settings
+         * @return this builder
+         */
+        public Builder setSamplingSettings(SamplingSettings settings) {
+            if (settings == null) throw new IllegalArgumentException("Sampling settings cannot be null");
+            _camera.samplingSettings = settings;
+            return this;
+        }
+
+        /**
+         * Enables or disables adaptive super sampling.
+         * @param enabled whether adaptive super sampling should be enabled
+         * @return this builder
+         */
+        public Builder setAdaptiveEnabled(boolean enabled) {
+            _camera.samplingSettings = _camera.samplingSettings.setAdaptiveEnabled(enabled);
+            return this;
+        }
+
+        /**
+         * Sets adaptive super sampling recursion depth.
+         * @param depth recursion depth; zero disables adaptive sampling at render time
+         * @return this builder
+         */
+        public Builder setAdaptiveDepth(int depth) {
+            _camera.samplingSettings = _camera.samplingSettings.setAdaptiveDepth(depth);
+            return this;
+        }
+
+        /**
+         * Sets adaptive super sampling color tolerance.
+         * @param tolerance max color difference for considering samples similar
+         * @return this builder
+         */
+        public Builder setAdaptiveColorTolerance(double tolerance) {
+            _camera.samplingSettings = _camera.samplingSettings.setAdaptiveColorTolerance(tolerance);
+            return this;
+        }
+
+        /**
+         * Enables adaptive super sampling.
+         * @param depth recursion depth; 0 disables adaptive super sampling
+         * @param colorThreshold max color difference for considering samples similar
+         * @return this builder
+         */
+        public Builder setAdaptiveSuperSampling(int depth, double colorThreshold) {
+            _camera.samplingSettings = _camera.samplingSettings
+                    .setAdaptiveDepth(depth)
+                    .setAdaptiveColorTolerance(colorThreshold)
+                    .setAdaptiveEnabled(depth > 0);
+            return this;
+        }
+
+        /**
+         * Disables adaptive super sampling.
+         * @return this builder
+         */
+        public Builder disableAdaptiveSuperSampling() {
+            _camera.samplingSettings = _camera.samplingSettings
+                    .setAdaptiveEnabled(false)
+                    .setAdaptiveDepth(0);
             return this;
         }
 

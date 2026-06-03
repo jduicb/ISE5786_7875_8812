@@ -8,6 +8,8 @@ import primitives.Util;
 public final class SamplingSettings {
     /** Default sampling configuration: one center sample. */
     public static final SamplingSettings DEFAULT = new SamplingSettings(1, 1);
+    /** Default color tolerance for adaptive sampling. */
+    private static final double DEFAULT_ADAPTIVE_COLOR_TOLERANCE = 10d;
 
     /** Number of sample rows. */
     private final int rows;
@@ -19,6 +21,12 @@ public final class SamplingSettings {
     private final SamplingPattern pattern;
     /** Sampling area shape. */
     private final SamplingShape shape;
+    /** Whether adaptive sampling is enabled. */
+    private final boolean adaptiveEnabled;
+    /** Adaptive sampling recursion depth. */
+    private final int adaptiveDepth;
+    /** Color tolerance used to stop adaptive recursion. */
+    private final double adaptiveColorTolerance;
 
     /**
      * Creates rectangular grid sampling settings.
@@ -38,15 +46,44 @@ public final class SamplingSettings {
      * @param shape sampling area shape
      */
     public SamplingSettings(int rows, int columns, double areaScale, SamplingPattern pattern, SamplingShape shape) {
+        this(rows, columns, areaScale, pattern, shape, false, 0, DEFAULT_ADAPTIVE_COLOR_TOLERANCE);
+    }
+
+    /**
+     * Creates sampling settings.
+     * @param rows number of sample rows
+     * @param columns number of sample columns
+     * @param areaScale scale applied to the sampled area
+     * @param pattern sampling pattern
+     * @param shape sampling area shape
+     * @param adaptiveEnabled whether adaptive sampling is enabled
+     * @param adaptiveDepth adaptive recursion depth
+     * @param adaptiveColorTolerance color tolerance used to stop adaptive recursion
+     */
+    private SamplingSettings(
+            int rows,
+            int columns,
+            double areaScale,
+            SamplingPattern pattern,
+            SamplingShape shape,
+            boolean adaptiveEnabled,
+            int adaptiveDepth,
+            double adaptiveColorTolerance) {
         if (rows <= 0 || columns <= 0) throw new IllegalArgumentException("Sampling grid dimensions must be positive");
         if (areaScale < 0) throw new IllegalArgumentException("Sampling area scale cannot be negative");
         if (pattern == null) throw new IllegalArgumentException("Sampling pattern cannot be null");
         if (shape == null) throw new IllegalArgumentException("Sampling shape cannot be null");
+        if (adaptiveDepth < 0) throw new IllegalArgumentException("Adaptive depth cannot be negative");
+        if (adaptiveColorTolerance < 0)
+            throw new IllegalArgumentException("Adaptive color tolerance cannot be negative");
         this.rows = rows;
         this.columns = columns;
         this.areaScale = areaScale;
         this.pattern = pattern;
         this.shape = shape;
+        this.adaptiveDepth = adaptiveDepth;
+        this.adaptiveColorTolerance = adaptiveColorTolerance;
+        this.adaptiveEnabled = adaptiveEnabled;
     }
 
     /**
@@ -98,6 +135,30 @@ public final class SamplingSettings {
     }
 
     /**
+     * Indicates whether adaptive sampling is enabled.
+     * @return true when adaptive sampling should be used
+     */
+    public boolean isAdaptiveEnabled() {
+        return adaptiveEnabled && adaptiveDepth > 0;
+    }
+
+    /**
+     * Returns adaptive sampling recursion depth.
+     * @return adaptive recursion depth
+     */
+    public int adaptiveDepth() {
+        return adaptiveDepth;
+    }
+
+    /**
+     * Returns adaptive color tolerance.
+     * @return color tolerance used to stop adaptive recursion
+     */
+    public double adaptiveColorTolerance() {
+        return adaptiveColorTolerance;
+    }
+
+    /**
      * Indicates whether this setting should produce a single center ray.
      * @return true when sampling is effectively disabled
      */
@@ -112,7 +173,8 @@ public final class SamplingSettings {
      * @return updated sampling settings
      */
     public SamplingSettings setGrid(int rows, int columns) {
-        return new SamplingSettings(rows, columns, areaScale, pattern, shape);
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, adaptiveDepth, adaptiveColorTolerance);
     }
 
     /**
@@ -121,7 +183,8 @@ public final class SamplingSettings {
      * @return updated sampling settings
      */
     public SamplingSettings setAreaScale(double areaScale) {
-        return new SamplingSettings(rows, columns, areaScale, pattern, shape);
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, adaptiveDepth, adaptiveColorTolerance);
     }
 
     /**
@@ -130,7 +193,8 @@ public final class SamplingSettings {
      * @return updated sampling settings
      */
     public SamplingSettings setPattern(SamplingPattern pattern) {
-        return new SamplingSettings(rows, columns, areaScale, pattern, shape);
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, adaptiveDepth, adaptiveColorTolerance);
     }
 
     /**
@@ -139,6 +203,37 @@ public final class SamplingSettings {
      * @return updated sampling settings
      */
     public SamplingSettings setShape(SamplingShape shape) {
-        return new SamplingSettings(rows, columns, areaScale, pattern, shape);
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, adaptiveDepth, adaptiveColorTolerance);
+    }
+
+    /**
+     * Creates a copy with adaptive sampling enabled or disabled.
+     * @param enabled whether adaptive sampling should be enabled
+     * @return updated sampling settings
+     */
+    public SamplingSettings setAdaptiveEnabled(boolean enabled) {
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                enabled, adaptiveDepth, adaptiveColorTolerance);
+    }
+
+    /**
+     * Creates a copy with a different adaptive depth.
+     * @param depth adaptive recursion depth; zero disables adaptive sampling
+     * @return updated sampling settings
+     */
+    public SamplingSettings setAdaptiveDepth(int depth) {
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, depth, adaptiveColorTolerance);
+    }
+
+    /**
+     * Creates a copy with a different adaptive color tolerance.
+     * @param tolerance color tolerance used to stop adaptive recursion
+     * @return updated sampling settings
+     */
+    public SamplingSettings setAdaptiveColorTolerance(double tolerance) {
+        return new SamplingSettings(rows, columns, areaScale, pattern, shape,
+                adaptiveEnabled, adaptiveDepth, tolerance);
     }
 }
