@@ -124,6 +124,12 @@ class SimpleRayTracerTests {
     * Test geometry whose normal is orthogonal to the tested ray direction.
     */
    private static final class OrthogonalNormalGeometry extends Geometry {
+      /**
+       * Constructs an orthogonal-normal test geometry.
+       */
+      private OrthogonalNormalGeometry() {
+      }
+
       @Override
       public Vector getNormal(Point point) {
          return Vector.AXIS_X;
@@ -148,6 +154,12 @@ class SimpleRayTracerTests {
     * Test geometry that receives direct light at a fixed point.
     */
    private static final class LitReceiverGeometry extends Geometry {
+      /**
+       * Constructs a lit receiver test geometry.
+       */
+      private LitReceiverGeometry() {
+      }
+
       @Override
       public Vector getNormal(Point point) {
          return new Vector(0, 0, -1);
@@ -168,6 +180,12 @@ class SimpleRayTracerTests {
     * Test geometry that intersects the same shadow ray twice.
     */
    private static final class RepeatedTransparentShadowGeometry extends Geometry {
+      /**
+       * Constructs a repeated transparent shadow test geometry.
+       */
+      private RepeatedTransparentShadowGeometry() {
+      }
+
       @Override
       public Vector getNormal(Point point) {
          return Vector.AXIS_Z;
@@ -191,6 +209,12 @@ class SimpleRayTracerTests {
     * Test geometry whose only shadow hit is behind the light source.
     */
    private static final class BehindLightShadowGeometry extends Geometry {
+      /**
+       * Constructs a behind-light shadow test geometry.
+       */
+      private BehindLightShadowGeometry() {
+      }
+
       @Override
       public Vector getNormal(Point point) {
          return Vector.AXIS_Z;

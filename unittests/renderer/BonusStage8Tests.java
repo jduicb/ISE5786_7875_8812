@@ -563,7 +563,10 @@ class BonusStage8Tests {
         }
     }
 
-    /** Adds a few transparent crystal shards near the portal. */
+    /**
+     * Adds a few transparent crystal shards near the portal.
+     * @param scene scene that receives the crystal shards
+     */
     private static void addCrystalShardCurtain(Scene scene) {
         Material crystal = new Material()
                 .setKD(0.05)
@@ -610,7 +613,10 @@ class BonusStage8Tests {
         );
     }
 
-    /** Adds deterministic glowing particles around the portal. */
+    /**
+     * Adds deterministic glowing particles around the portal.
+     * @param scene scene that receives the glow particles
+     */
     private static void addControlledGlowParticles(Scene scene) {
         Material sparkMaterial = new Material()
                 .setKD(0.02)
@@ -637,7 +643,10 @@ class BonusStage8Tests {
         }
     }
 
-    /** Adds controlled colored lights around the portal. */
+    /**
+     * Adds controlled colored lights around the portal.
+     * @param scene scene that receives the accent lights
+     */
     private static void addPortalAccentLights(Scene scene) {
         scene.lights.addAll(List.of(
                 new PointLight(new Color(55, 75, 250), new Point(-92, 112, -320))

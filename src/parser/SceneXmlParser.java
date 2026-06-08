@@ -26,6 +26,12 @@ import java.io.File;
 public class SceneXmlParser {
 
     /**
+     * Constructs a scene XML parser.
+     */
+    public SceneXmlParser() {
+    }
+
+    /**
      * Parses the XML scene descriptor and builds a Scene.
      * @param filePath the relative path to the XML file
      * @return a fully populated Scene object

@@ -1,5 +1,4 @@
 package renderer;
-
 import java.util.List;
 import java.util.MissingResourceException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -18,7 +17,6 @@ import renderer.sampling.SamplingPattern;
 import renderer.sampling.SamplingSettings;
 import renderer.sampling.SamplingShape;
 import scene.Scene;
-
 /**
  * Represents a pinhole camera in a 3D scene.
  * <p>
@@ -37,19 +35,16 @@ public class Camera implements Cloneable {
     private Vector _vUp;
     /** Right direction vector (normalized, orthogonal to vTo and vUp) */
     private Vector _vRight;
-
     /** View plane width */
     private double _width;
     /** View plane height */
     private double _height;
     /** Distance from camera to view plane */
     private double _distance;
-
     /** Number of horizontal pixels in the image */
     private int _nX = 1;
     /** Number of vertical pixels in the image */
     private int _nY = 1;
-
     // --- Helper Fields ---
     /** Center point of the view plane */
     private Point _pCenter;
@@ -57,7 +52,6 @@ public class Camera implements Cloneable {
     private double _pW;
     /** Height of a single pixel on the view plane */
     private double _pH;
-
     // --- Rendering Fields ---
     /** Image writer for pixel output */
     private ImageWriter _imageWriter;
@@ -75,13 +69,11 @@ public class Camera implements Cloneable {
     private SamplingSettings samplingSettings = SamplingSettings.DEFAULT;
     /** Cached sample offsets for one pixel. */
     private List<SamplePoint> samplePoints = List.of(new SamplePoint(0, 0));
-
     /**
      * Private default constructor.
      * Prevents instantiation from outside the class.
      */
     private Camera() {}
-
     /**
      * Returns a new camera builder.
      *
@@ -138,7 +130,6 @@ public class Camera implements Cloneable {
     private Point constructPixelPoint(int xIndex, int yIndex, double offsetX, double offsetY) {
         double xJ = (xIndex - (_nX - 1) / 2.0 + offsetX) * _pW;
         double yI = ((_nY - 1) / 2.0 - yIndex + offsetY) * _pH;
-
         Point pPixel = _pCenter;
         if (!Util.isZero(xJ)) {
             pPixel = pPixel.add(_vRight.scale(xJ));
@@ -146,7 +137,6 @@ public class Camera implements Cloneable {
         if (!Util.isZero(yI)) {
             pPixel = pPixel.add(_vUp.scale(yI));
         }
-
         return pPixel;
     }
 
@@ -186,7 +176,6 @@ public class Camera implements Cloneable {
                 castRay(j, i);
         return this;
     }
-
     /**
      * Renders the image using a parallel stream over a flat pixel range.
      * @return this camera
@@ -199,7 +188,6 @@ public class Camera implements Cloneable {
         });
         return this;
     }
-
     /**
      * Renders the image using raw worker threads coordinated by {@link PixelManager}.
      * @return this camera
@@ -208,7 +196,6 @@ public class Camera implements Cloneable {
         int count = threadsCount;
         Thread[] threads = new Thread[count];
         AtomicReference<RuntimeException> error = new AtomicReference<>();
-
         for (int i = 0; i < count; i++) {
             threads[i] = new Thread(() -> {
                 try {
@@ -249,7 +236,6 @@ public class Camera implements Cloneable {
                     _imageWriter.writePixel(j, i, color);
         return this;
     }
-
     /**
      * Writes the rendered image to a PNG file.
      * @param fileName output file name (without extension)
@@ -275,7 +261,6 @@ public class Camera implements Cloneable {
             pixelManager.pixelDone();
         }
     }
-
     /**
      * Casts an adaptively sampled ray beam through one pixel.
      * @param xIndex pixel column
@@ -289,7 +274,6 @@ public class Camera implements Cloneable {
 
         return sampler.samplePixel();
     }
-
     // ================== BUILDER CLASS ==================
 
     /**
@@ -304,7 +288,6 @@ public class Camera implements Cloneable {
 
         /** The mutable camera object being built */
         private final Camera _camera = new Camera();
-
         // --- Builder Helper Fields ---
         /** Forward direction vector (provided via setDirection) */
         private Vector _bVTo;
@@ -314,10 +297,8 @@ public class Camera implements Cloneable {
         private Vector _bVUp;
         /** Rotation angle in degrees to apply during build */
         private double _bAngleDegrees = 0;
-
         /** Initializes a new Camera builder with default values */
         public Builder() {}
-
         /**
          * Sets the camera location.
          * @param p0 the camera location point
@@ -327,7 +308,6 @@ public class Camera implements Cloneable {
             _camera._p0 = p0;
             return this;
         }
-
         /**
          * Sets the camera orientation.
          * @param vTo forward direction
@@ -339,7 +319,6 @@ public class Camera implements Cloneable {
             this._bVUp = vUp;
             return this;
         }
-
         /**
          * Points the camera at a target point.
          * @param target the point to look at
@@ -351,7 +330,6 @@ public class Camera implements Cloneable {
             this._bVUp = vUp;
             return this;
         }
-
         /**
          * Points the camera at a target point using the default Y-axis as UP.
          * @param target the point to look at
@@ -363,7 +341,6 @@ public class Camera implements Cloneable {
             this._bVUp = new Vector(0, 1, 0);
             return this;
         }
-
         /**
          * Sets the view-plane dimensions.
          * @param width  the view-plane width
@@ -375,7 +352,6 @@ public class Camera implements Cloneable {
             _camera._height = height;
             return this;
         }
-
         /**
          * Sets the distance from the camera to the view plane.
          * @param distance the view-plane distance
@@ -385,7 +361,6 @@ public class Camera implements Cloneable {
             _camera._distance = distance;
             return this;
         }
-
         /**
          * Sets the view-plane resolution.
          * @param nX the number of pixels horizontally
@@ -397,7 +372,6 @@ public class Camera implements Cloneable {
             _camera._nY = nY;
             return this;
         }
-
         /**
          * Bonus: Saves the rotation angle to be applied during the build phase.
          * @param angleDegrees clockwise rotation angle in degrees
@@ -407,7 +381,6 @@ public class Camera implements Cloneable {
             this._bAngleDegrees = angleDegrees;
             return this;
         }
-
         /**
          * Sets the pixel sampling grid dimensions.
          * @param rows number of sample rows
@@ -418,7 +391,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setGrid(rows, columns);
             return this;
         }
-
         /**
          * Sets the sampled fraction of each pixel area.
          * @param areaScale sampling area scale
@@ -428,7 +400,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setAreaScale(areaScale);
             return this;
         }
-
         /**
          * Sets the sampling pattern used for pixel ray beams.
          * @param pattern sampling pattern
@@ -438,7 +409,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setPattern(pattern);
             return this;
         }
-
         /**
          * Sets the sampling area shape used for pixel ray beams.
          * @param shape sampling shape
@@ -448,7 +418,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setShape(shape);
             return this;
         }
-
         /**
          * Sets all sampling settings at once.
          * @param settings sampling settings
@@ -459,7 +428,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = settings;
             return this;
         }
-
         /**
          * Enables or disables adaptive super sampling.
          * @param enabled whether adaptive super sampling should be enabled
@@ -469,7 +437,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setAdaptiveEnabled(enabled);
             return this;
         }
-
         /**
          * Sets adaptive super sampling recursion depth.
          * @param depth recursion depth; zero disables adaptive sampling at render time
@@ -479,7 +446,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setAdaptiveDepth(depth);
             return this;
         }
-
         /**
          * Sets adaptive super sampling color tolerance.
          * @param tolerance max color difference for considering samples similar
@@ -489,7 +455,6 @@ public class Camera implements Cloneable {
             _camera.samplingSettings = _camera.samplingSettings.setAdaptiveColorTolerance(tolerance);
             return this;
         }
-
         /**
          * Enables adaptive super sampling.
          * @param depth recursion depth; 0 disables adaptive super sampling
@@ -503,7 +468,6 @@ public class Camera implements Cloneable {
                     .setAdaptiveEnabled(depth > 0);
             return this;
         }
-
         /**
          * Disables adaptive super sampling.
          * @return this builder
@@ -514,7 +478,6 @@ public class Camera implements Cloneable {
                     .setAdaptiveDepth(0);
             return this;
         }
-
         /**
          * Sets the multi-threading mode for image rendering.
          * @param threads 0 for no threading, -1 for parallel stream, -2 for automatic raw threads,
@@ -533,7 +496,6 @@ public class Camera implements Cloneable {
             }
             return this;
         }
-
         /**
          * Sets progress print interval for rendering.
          * @param interval progress interval; zero disables printing
@@ -544,7 +506,6 @@ public class Camera implements Cloneable {
             _camera.printInterval = interval;
             return this;
         }
-
         /**
          * Validates all parameters, calculates helper fields, and returns a cloned Camera.
          * Must follow the exact sequence defined in the project instructions.
@@ -564,9 +525,7 @@ public class Camera implements Cloneable {
                 return null;
             }
         }
-
         // ================== VALIDATION METHODS ==================
-
         /**
          * Sets the ray tracer strategy on the camera.
          * @param scene the scene to trace
@@ -580,7 +539,6 @@ public class Camera implements Cloneable {
             };
             return this;
         }
-
         /** Checks that resolution values are strictly positive, then creates the ImageWriter. */
         private void checkResolution() {
             if (_camera._nX <= 0 || _camera._nY <= 0) {
@@ -588,19 +546,16 @@ public class Camera implements Cloneable {
             }
             _camera._imageWriter = new ImageWriter(_camera._nX, _camera._nY);
         }
-
         /** Validates location, processes direction vectors, normalizes, and applies rotation. */
         private void checkLocationAndDirection() {
             // Check Location
             if (_camera._p0 == null) {
                 throw new MissingResourceException("Missing camera location", "Camera", "p0");
             }
-
             // Check Direction existence
             if (_bVTo == null && _bTarget == null) {
                 throw new MissingResourceException("Missing camera direction", "Camera", "vTo or target");
             }
-
             // Assign Default Up if missing
             if (_bVUp == null) {
                 _bVUp = new Vector(0, 1, 0);
