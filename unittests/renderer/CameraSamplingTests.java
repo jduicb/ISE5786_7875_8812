@@ -80,6 +80,54 @@ class CameraSamplingTests {
     }
 
     /**
+     * Verifies that regular sampling counts the actual traced rays.
+     */
+    @Test
+    void testRegularSamplingRayTraceCount() {
+        Camera camera = baseBuilder()
+                .setResolution(2, 2)
+                .setSampling(2, 2)
+                .build();
+
+        camera.renderImage();
+
+        assertEquals(16, camera.getTracedRayCount(),
+                "Regular 2x2 sampling should trace 4 rays for each of 4 pixels");
+    }
+
+    /**
+     * Verifies that adaptive sampling counts only the rays actually evaluated.
+     */
+    @Test
+    void testAdaptiveSamplingRayTraceCount() {
+        Camera camera = baseBuilder()
+                .setResolution(2, 2)
+                .setAdaptiveSuperSampling(4, 10)
+                .build();
+
+        camera.renderImage();
+
+        assertEquals(20, camera.getTracedRayCount(),
+                "Uniform adaptive sampling should trace 5 rays for each of 4 pixels");
+    }
+
+    /**
+     * Verifies that each render starts a fresh ray trace count.
+     */
+    @Test
+    void testRayTraceCountResetsOnRender() {
+        Camera camera = baseBuilder()
+                .setResolution(2, 2)
+                .build();
+
+        camera.renderImage();
+        camera.renderImage();
+
+        assertEquals(4, camera.getTracedRayCount(),
+                "The ray trace count should describe the most recent render only");
+    }
+
+    /**
      * Verifies public camera configuration methods used by tests and demos.
      */
     @Test

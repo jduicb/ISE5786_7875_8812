@@ -2,6 +2,7 @@ package renderer;
 import java.util.List;
 import java.util.MissingResourceException;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
 
 import primitives.Color;
@@ -65,6 +66,8 @@ public class Camera implements Cloneable {
     private double printInterval = 0;
     /** Pixel manager used by threaded and debug renders. */
     private PixelManager pixelManager;
+    /** Counts ray color evaluations during the most recent render. */
+    private AtomicLong tracedRayCount = new AtomicLong();
     /** Sampling settings for constructing ray beams through pixels. */
     private SamplingSettings samplingSettings = SamplingSettings.DEFAULT;
     /** Cached sample offsets for one pixel. */
@@ -158,6 +161,7 @@ public class Camera implements Cloneable {
      * @return this camera
      */
     public Camera renderImage() {
+        tracedRayCount = new AtomicLong();
         pixelManager = new PixelManager(_nY, _nX, printInterval);
         return switch (threadsCount) {
             case 0 -> renderImageNoThreads();
@@ -247,6 +251,14 @@ public class Camera implements Cloneable {
     }
 
     /**
+     * Returns the number of ray color evaluations performed during the latest render.
+     * @return traced ray count
+     */
+    public long getTracedRayCount() {
+        return tracedRayCount.get();
+    }
+
+    /**
      * Casts a ray through pixel (xIndex, yIndex), traces it, and writes the color.
      * @param xIndex pixel column
      * @param yIndex pixel row
@@ -255,12 +267,25 @@ public class Camera implements Cloneable {
         try {
             Color color = samplingSettings.isAdaptiveEnabled()
                     ? castAdaptiveSuperSamplingRay(xIndex, yIndex)
-                    : _rayTracer.traceRays(constructRayBeam(xIndex, yIndex));
+                    : castRegularSamplingRay(xIndex, yIndex);
             _imageWriter.writePixel(xIndex, yIndex, color);
         } finally {
             pixelManager.pixelDone();
         }
     }
+
+    /**
+     * Casts the regular sampling ray beam through one pixel.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     * @return averaged color
+     */
+    private Color castRegularSamplingRay(int xIndex, int yIndex) {
+        List<Ray> rays = constructRayBeam(xIndex, yIndex);
+        tracedRayCount.addAndGet(rays.size());
+        return _rayTracer.traceRays(rays);
+    }
+
     /**
      * Casts an adaptively sampled ray beam through one pixel.
      * @param xIndex pixel column
@@ -270,7 +295,10 @@ public class Camera implements Cloneable {
     private Color castAdaptiveSuperSamplingRay(int xIndex, int yIndex) {
         SamplingArea area = SamplingArea.fromPixel(samplingSettings, _pW, _pH);
         AdaptiveSuperSampler sampler = new AdaptiveSuperSampler(area,
-                sample -> _rayTracer.traceRay(constructRay(xIndex, yIndex, sample.dx(), sample.dy())));
+                sample -> {
+                    tracedRayCount.incrementAndGet();
+                    return _rayTracer.traceRay(constructRay(xIndex, yIndex, sample.dx(), sample.dy()));
+                });
 
         return sampler.samplePixel();
     }
