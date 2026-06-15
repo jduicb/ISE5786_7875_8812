@@ -1,151 +1,249 @@
-# מנוע רינדור תלת-ממדי ב־Java (Ray Tracing)
+# ISE5786 Ray Tracing Renderer / מנוע רינדור תלת-ממדי
 
-פרויקט אקדמי בקורס ISE5786 לבניית מנוע רינדור תלת-ממדי מאפס ב־Java, המבוסס על אלגוריתם **Ray Tracing**. הפרויקט תומך במגוון גאומטריות, מודלי תאורה מתקדמים (Phong), יצירת צללים, שקיפות, השתקפויות (Global Illumination), רינדור מקבילי להאצת ביצועים, ומנגנון Anti-Aliasing לקבלת תמונה חלקה.
+פרויקט אקדמי בקורס ISE5786: מנוע Ray Tracing תלת-ממדי שנכתב ב-Java מאפס, ללא Maven/Gradle וללא ספריות גרפיקה חיצוניות.
+The renderer builds a complete image pipeline: camera rays, geometry intersections, Phong lighting, shadows, reflections, transparency, super-sampling, adaptive super-sampling, and PNG output.
 
-הפרויקט נבנה ללא ספריות חיצוניות לגרפיקה (מלבד JUnit לבדיקות), כפרויקט טהור ב־IntelliJ IDEA.
-
----
-
-## 🌟 יכולות המנוע (Features)
-
-* **גאומטריות נתמכות:** כדור (`Sphere`), מישור (`Plane`), משולש (`Triangle`), מצולע (`Polygon`), גליל (`Cylinder`), וצינור אינסופי (`Tube`).
-* **מודל תאורה (Phong):** אור סביבתי (`Ambient`), אור כיווני (`Directional`), אור נקודתי (`Point`), וזרקור (`SpotLight`) הכולל תמיכה באלומה צרה (Narrow Beam).
-* **אפקטים אופטיים מתקדמים:**
-  * **צללים (Shadows):** תמיכה בצללים חדים, כולל שקיפות חלקית של צלליות אובייקטים שקופים.
-  * **השתקפויות (Reflections):** חישוב השתקפויות ריאליסטיות בצורה רקורסיבית (מראות).
-  * **שקיפות (Refractions):** חומרים שקופים או חצי-שקופים (זכוכית/מים).
-* **שיפורי תמונה וביצועים:**
-  * **רינדור מקבילי (Multi-threading):** ניצול ליבות המעבד דרך `PixelManager` (כולל מצב אוטומטי `-2` ומצב Parallel Streams `-1`) להאצה משמעותית של זמן הרינדור.
-  * **Anti-Aliasing (Super-sampling):** תשתית כללית ומודולרית להפקת אלומות קרניים (Ray Beams), המשמשת כעת להחלקת קצוות (Jaggies) ומוכנה להרחבות עתידיות (כמו עומק שדה או צללים רכים).
-* **טעינת סצנות:** תמיכה בטעינת סצנות מקבצי XML ו-JSON בצורה מודולרית.
+המטרה המרכזית של ה-README הזה היא לעזור לבודק לראות מהר מה מומש, איפה הקוד נמצא, איך מריצים, ואילו בדיקות/תוצרים מוכיחים את המימוש.
 
 ---
 
-## 🏗 ארכיטקטורה ומבנה הפרויקט
+## תוצרים מהירים / Visual Evidence
 
-הקוד מחולק לחבילות באופן מודולרי:
+| Showcase | What it demonstrates | Output |
+| :--- | :--- | :--- |
+| Stage 8 scene | Complex scene, materials, reflections, transparency, lighting | ![Stage 8 showcase](images/stage8CrazyShowcase.png) |
+| MP1 super-sampling | Regular grid anti-aliasing, averaged color samples | ![MP1 super sampling](images/mp01_final_with_sampling.png) |
+| MP2 ASS | Adaptive Super-Sampling comparison render | ![MP2 adaptive super sampling](images/mp02_ass_main_image_ass-no-mt.png) |
+
+Generated images are written to `images/` by `ImageWriter.writeToImage(...)`.
+
+---
+
+## יכולות מרכזיות / Feature Highlights
+
+- **Ray tracing core:** `Camera` constructs rays, `SimpleRayTracer` shades the closest intersection, and `ImageWriter` exports PNG files.
+- **Geometries / גאומטריות:** `Sphere`, `Plane`, `Triangle`, `Polygon`, `Tube`, `Cylinder`, plus composite `Geometries` and the showcase `OrbitalRing`.
+- **Lighting / תאורה:** ambient, directional, point, and spot lights, including distance attenuation and `SpotLight.setNarrowBeam(...)`.
+- **Phong model:** diffuse/specular lighting through material coefficients `kD`, `kS`, and `nShininess`.
+- **Global effects:** recursive reflection `kR` and transparency/refraction `kT`, with recursion depth and minimal-contribution stopping.
+- **Shadows:** hard shadows and partial shadow transparency through transparent geometries.
+- **Camera builder:** fluent setup for location, direction/target, view plane, resolution, rotation, ray tracer, sampling, and threading.
+- **Multi-threading:** sequential rendering, Java parallel streams (`-1`), explicit worker threads, and automatic worker count (`-2`) through `PixelManager`.
+- **Scene loading:** XML and JSON loading through `SceneLoader`, with the richer XML path handled by `SceneXmlParser`.
+
+---
+
+## מבנה הפרויקט / Architecture
 
 ```text
 src/
-├── geometries/   # גופים הנדסיים, משוואות חיתוך וחישובי נורמלים (Sphere, Polygon, Cylinder...)
-├── lighting/     # מודלי תאורה מתקדמים (PointLight, SpotLight...)
-├── parser/       # מפענח מתקדם לקבצי XML (כולל חומרים ותאורה)
-├── primitives/   # אבני הבניין המתמטיות (Point, Vector, Ray, Color, Material)
-├── renderer/     # מנוע הרינדור הראשי (Camera, SimpleRayTracer, ImageWriter, PixelManager)
-│   └── sampling/ # מנגנוני Super-sampling ו-Anti-Aliasing
-└── scene/        # ניהול רכיבי הסצנה ומנגנוני טעינה בסיסיים מ-XML/JSON
+|-- geometries/
+|   |-- api/        # Intersectable, Geometry
+|   `-- impl/       # Sphere, Plane, Polygon, Triangle, Tube, Cylinder, Geometries
+|-- lighting/       # AmbientLight, DirectionalLight, PointLight, SpotLight
+|-- parser/         # SceneXmlParser
+|-- primitives/     # Point, Vector, Ray, Color, Double3, Material, Util
+|-- renderer/
+|   |-- sampling/   # SamplingSettings, SamplingGrid, SamplingArea, RayBeamFactory
+|   `-- Camera, SimpleRayTracer, ImageWriter, PixelManager
+|-- scene/          # Scene, SceneLoader
+`-- test/           # Small manual entry point
 
-unittests/        # חבילת בדיקות מקיפה לכל רכיבי המערכת (JUnit 5)
-xml/, json/       # קבצי נתונים המשמשים לטעינת סצנות
-images/           # תיקיית פלט לתמונות המרונדרות (.png)
+unittests/          # JUnit 5 tests, including renderer and MP tests
+xml/, json/         # Scene input examples
+images/             # Rendered PNG outputs
 ```
 
-### פירוט המצב הנוכחי לפי רכיבים
-| חבילה | תכולה מרכזית |
+| Package | תפקיד / Role |
 | :--- | :--- |
-| **`primitives`** | אלגברה ליניארית ווקטורים, עבודה בטוחה עם מספרי נקודה צפה (`Util`), אובייקטי צבע וחומר. |
-| **`geometries`** | כלל הגופים מממשים את הממשק `Intersectable`. לכל גוף מוגדר חישוב נורמל ונקודות חיתוך מדויקות. |
-| **`renderer`** | מצלמה עם תבנית `Builder`, יצירת הקרניים, מערכת תזמון אסינכרונית (`PixelManager`), ומערך ה־Anti-Aliasing. |
-| **`ray tracing`** | `SimpleRayTracer` לניהול עץ הקרניים, חישוב מודל Phong, הצללה ורקורסיות של שקיפות/השתקפות (מוגבל לעומק 10 וסף מינימלי). |
-| **`scene`** | ייצוג מלא של סצנה, ומחלקות עזר כמו `SceneLoader` ו-`SceneXmlParser` ליצירת סצנות דרך קבצים. |
+| `primitives` | Math and data primitives: points, vectors, rays, colors, materials, numeric utilities. |
+| `geometries` | Shape definitions, normals, and ray intersection logic. |
+| `lighting` | Light-source models and attenuation behavior. |
+| `renderer` | Camera, ray tracing, image writing, pixel scheduling, and sampling. |
+| `renderer.sampling` | Reusable sampling configuration and beam construction for anti-aliasing and ASS. |
+| `scene` + `parser` | Scene containers and XML/JSON loading. |
 
 ---
 
-## 🚀 איך מריצים?
+## זרימת רינדור / Rendering Pipeline
 
-הפרויקט מבוסס תשתית Java פשוטה ללא כלי בנייה כמו Maven. 
-
-1. פתחו את תיקיית הפרויקט באמצעות **IntelliJ IDEA**.
-2. ודאו שמוגדר **Project SDK** תקין (Java 11+).
-3. ודאו שהתיקייה `src` מסומנת כ־**Sources Root**, והתיקייה `unittests` כ־**Test Sources Root**.
-4. הפרויקט כולל כיסוי נרחב של בדיקות שניתן להריץ ישירות מתוך IntelliJ. הבדיקות שייצרו קבצי תמונה ישמרו אותם תחת התיקייה `images/`.
-
-### בדיקות ונקודות כניסה מרכזיות
-* **רינדור בסיסי וטעינת קבצים:** `unittests/renderer/RenderTests.java`
-* **מערכת תאורה וצללים:** `LightsTests.java` ו-`ShadowTests.java`
-* **שקיפות והשתקפויות:** `TransparencyReflectionTests.java`
-* **Mini Project 1 (ביצועים ואיכות):** `Mp01AntiAliasingTests.java` ו-`CameraSamplingTests.java`
-* **סצנת בונוס מרשימה:** `BonusStage8Tests.java` (סצנה עשירה ב-10+ גופים, מגוון חומרים, צללים, שקיפות, מזוויות צילום שונות).
+1. **Camera setup:** `Camera.Builder` validates location, direction, view-plane size, distance, resolution, sampling, and ray tracer.
+2. **Ray construction:** each pixel receives either a center ray, a regular sampled beam, or adaptive samples.
+3. **Intersection search:** scene geometries return intersections; the closest hit is selected.
+4. **Local shading:** emission, ambient light, diffuse/specular Phong terms, light direction, and transparency toward lights are evaluated.
+5. **Global recursion:** reflection and transparency rays are traced recursively when their contribution is still meaningful.
+6. **Pixel output:** final colors are averaged when needed and written to `images/<name>.png`.
 
 ---
 
-## 💻 דוגמת שימוש בקוד
+## MP1 + MP2: Anti-Aliasing and Adaptive Super-Sampling
 
-בניית סצנה מרהיבה עם כדור משתקף ומשולש, הכוללת תאורת ספוט:
+### MP1 / Regular Super-Sampling
+
+Regular sampling remains supported through:
+
+- `Camera.Builder.setSampling(rows, columns)`
+- `Camera.Builder.setSamplingAreaScale(scale)`
+- `SamplingSettings`, `SamplingGrid`, and `RayBeamFactory`
+- `RayTracerBase.traceRays(...)` for centralized color averaging
+
+This implementation uses configurable grid sampling and keeps the single center-ray mode available with `1x1` sampling or zero sampling area.
+
+### MP2 / Adaptive Super-Sampling
+
+Adaptive Super-Sampling is implemented on top of the MP1 sampling infrastructure:
+
+- `Camera.Builder.setAdaptiveSuperSampling(depth, colorThreshold)`
+- `AdaptiveSuperSampler` recursively subdivides a pixel lattice.
+- Shared lattice samples are cached per pixel to avoid recalculating the same sample.
+- Depth maps to the expected lattice size: `1 -> 2x2`, `2 -> 3x3`, `3 -> 5x5`, `4 -> 9x9`.
+- `Camera.getTracedRayCount()` records actual ray evaluations for comparison and benchmarks.
+
+Evidence files:
+
+- Unit tests: `AdaptiveSuperSamplerTests`, `SamplingSettingsTests`, `SamplingGridTests`, `SamplingAreaTests`, `CameraSamplingTests`
+- Manual benchmark: `Mp02AdaptiveSuperSamplingComparisonTests` (disabled by default because it is long-running)
+- Render outputs: `images/mp02_ass_main_image_*.png`
+
+---
+
+## איך מריצים / How to Run
+
+This is a plain IntelliJ IDEA Java project.
+
+1. Open the project root in **IntelliJ IDEA**.
+2. Use the module file `camera.iml`.
+3. Ensure `src/` is marked as **Sources Root**.
+4. Ensure `unittests/` is marked as **Test Sources Root**.
+5. JUnit 5.14 is configured in `camera.iml` for tests.
+6. Run individual JUnit tests or full test packages from IntelliJ.
+7. Render tests that call `writeToImage(...)` write PNG files into `images/`.
+
+Optional source-only compile check from PowerShell:
+
+```powershell
+$out = "out\manual-compile-check"
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$sources = Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName }
+javac -encoding UTF-8 -d $out $sources
+```
+
+---
+
+## בדיקות והוכחות / Tests and Evidence
+
+The project includes broad JUnit coverage across primitives, geometries, lighting, rendering, sampling, and image generation.
+
+| Area | Relevant tests |
+| :--- | :--- |
+| Primitives | `ColorTests`, `Double3Tests`, `PointTests`, `RayTests`, `VectorTests`, `MaterialTests` |
+| Geometries | `SphereTests`, `PlaneTests`, `TriangleTests`, `PolygonTests`, `TubeTests`, `CylinderTests`, `GeometriesTests` |
+| Lighting | `LightSourceTests`, `LightsTests` |
+| Camera + rendering | `CameraTests`, `CameraIntegrationTests`, `RenderTests`, `SimpleRayTracerTests`, `ImageWriterTests` |
+| Shadows/global effects | `ShadowTests`, `TransparencyReflectionTests` |
+| Sampling + MP1/MP2 | `SamplingGridTests`, `SamplingAreaTests`, `SamplingSettingsTests`, `CameraSamplingTests`, `AdaptiveSuperSamplerTests` |
+| Showcase images | `Stage8RequiredImageTests`, `Stage8CrazyShowcaseTests`, `BonusStage8Tests` |
+
+Long-running visual or benchmark tests are intentionally annotated with `@Disabled`; enable them manually when regenerating showcase images or timing comparisons.
+
+---
+
+## דוגמת קוד / Example Usage
 
 ```java
-Scene scene = new Scene("Reflective sphere")
-    .setBackground(new Color(20, 20, 30))
-    .setAmbientLight(new AmbientLight(new Color(25, 25, 25)));
+import geometries.impl.Plane;
+import geometries.impl.Sphere;
+import lighting.AmbientLight;
+import lighting.SpotLight;
+import primitives.Color;
+import primitives.Material;
+import primitives.Point;
+import primitives.Vector;
+import renderer.Camera;
+import renderer.RayTracerType;
+import scene.Scene;
 
-// הוספת גאומטריות וחומרים
+Scene scene = new Scene("Reflective glass sphere")
+        .setBackground(new Color(16, 18, 28))
+        .setAmbientLight(new AmbientLight(new Color(24, 24, 28)));
+
 scene.geometries.add(
-    new Sphere(new Point(0, 0, -80), 40)
-        .setEmission(new Color(20, 40, 160))
-        .setMaterial(new Material().setKD(0.4).setKS(0.5).setShininess(120).setKR(0.25)),
-    new Triangle(new Point(-90, -70, -120), new Point(90, -70, -120), new Point(0, 80, -140))
-        .setMaterial(new Material().setKD(0.5).setKS(0.2).setShininess(40))
+        new Plane(new Point(0, -60, 0), Vector.AXIS_Y)
+                .setEmission(new Color(35, 36, 42))
+                .setMaterial(new Material().setKD(0.45).setKS(0.25).setKR(0.18).setShininess(90)),
+        new Sphere(new Point(0, 0, -120), 45)
+                .setEmission(new Color(30, 80, 160))
+                .setMaterial(new Material().setKD(0.25).setKS(0.55).setKT(0.35).setKR(0.20).setShininess(160))
 );
 
-// הוספת תאורת ספוט
 scene.lights.add(
-    new SpotLight(new Color(700, 450, 250), new Point(-80, -80, 120), new Vector(1, 1, -2))
-        .setKl(0.0001).setKq(0.00001).setNarrowBeam(4)
+        new SpotLight(new Color(650, 420, 260), new Point(-120, 90, 140), new Vector(1, -1, -2))
+                .setKl(0.0002)
+                .setKq(0.000002)
+                .setNarrowBeam(6)
 );
 
-// הגדרת המצלמה ורינדור התמונה
 Camera.getBuilder()
-    .setLocation(new Point(0, 0, 500))
-    .setDirection(Point.ZERO, Vector.AXIS_Y)
-    .setVpDistance(500)
-    .setVpSize(200, 200)
-    .setResolution(600, 600)
-    .setMultithreading(3) // שימוש ב-3 Threads לרינדור מקבילי
-    .setRayTracer(scene, RayTracerType.SIMPLE)
-    .build()
-    .renderImage()
-    .writeToImage("reflective-sphere"); // שומר לתיקיית images
+        .setLocation(new Point(0, 35, 360))
+        .setDirection(new Point(0, -10, -120), Vector.AXIS_Y)
+        .setVpDistance(400)
+        .setVpSize(220, 220)
+        .setResolution(600, 600)
+        .setSampling(5, 5)
+        .setAdaptiveSuperSampling(4, 10)
+        .setMultithreading(-2)
+        .setRayTracer(scene, RayTracerType.SIMPLE)
+        .build()
+        .renderImage()
+        .writeToImage("readme-example");
 ```
 
 ---
 
-## 📄 טעינת סצנות מקבצים (XML/JSON)
+## טעינת סצנות / XML and JSON Scene Loading
 
-המנוע כולל שני מנגנונים לטעינת סצנות באופן דינאמי ללא צורך בקימפול מחדש:
-1. **`SceneLoader`**: מנגנון בסיסי המאפשר לטעון מבנה סצנה (רקע, תאורת רקע, כדורים ומשולשים) גם מ-XML וגם מ-JSON. 
-2. **`SceneXmlParser`**: מפענח XML מתקדם התומך גם במידע על חומרים (מקדמי השתקפות, בליעה וכד') ותאורת ספוט (SpotLight).
+Two scene-loading paths are available:
 
-דוגמה לטעינת XML דרך `SceneLoader`:
-```java
-Scene myScene = SceneLoader.fromXml("myCoolScene"); // קורא מ-xml/myCoolScene.xml
-```
+- `SceneLoader.fromXml("name")` reads `xml/name.xml`.
+- `SceneLoader.fromJson("name")` reads `json/name.json`.
+- `SceneXmlParser` supports richer XML parsing, including material coefficients and spot-light attributes.
+
+Existing examples:
+
+- `xml/basicRenderTestTwoColors.xml`
+- `xml/multipleLightsTest.xml`
+- `xml/sphereSpotSharp.xml`
+- `json/basicRenderTestTwoColors.json`
 
 ---
 
-## 🏆 פירוט משימות בונוס ומיני-פרויקט
+## הערות הגשה / Submission Notes
 
-מעבר לדרישות החובה של הקורס, שולבו והוכחו היכולות הבאות בעזרת קוד ובדיקות:
+- The renderer is implemented in plain Java and organized by responsibility: primitives, geometries, lighting, scene loading, and rendering.
+- MP1 regular sampling remains available and is not replaced by ASS.
+- MP2 Adaptive Super-Sampling is implemented, configurable, tested, and benchmark-ready.
+- Rendered evidence exists under `images/`, including Stage 8, MP1, and MP2 outputs.
+- `RayTracerType.GRID` is reserved in the enum; the active ray tracer implementation is `RayTracerType.SIMPLE`.
+- Disabled render/benchmark tests are disabled only because they are expensive, not because the feature is missing.
 
-| נושא | יכולת שמומשה | קבצים מרכזיים להוכחה |
+---
+
+## בונוסים ומימושים מיוחדים / Bonus Work
+
+| Topic | מה מומש / What was implemented | Evidence |
 | :--- | :--- | :--- |
-| **MP1 (תשתית)** | **תשתית Sampling מודולרית** לפי עקרון ה-RDD (הפרדה בין `SamplingSettings`, `SamplingGrid` ל-`RayBeamFactory`). | [`RayBeamFactory.java`](src/renderer/sampling/RayBeamFactory.java), [`SamplingSettings.java`](src/renderer/sampling/SamplingSettings.java) |
-| **MP1 (שיפורים)** | **Anti-Aliasing** (החלקת קצוות באמצעות אלומת קרניים המחושבת לכל פיקסל ומיצוע צבעים מרכזי ב-`RayTracerBase`) | [`Camera.java`](src/renderer/Camera.java), [`Mp01AntiAliasingTests.java`](unittests/renderer/Mp01AntiAliasingTests.java) |
-| **MP1 (ביצועים)** | **Multi-threading** (רינדור מקבילי התומך בחלוקה אוטומטית ל-Threads או שימוש ב-Parallel Streams) | [`PixelManager.java`](src/renderer/PixelManager.java), [`CameraSamplingTests.java`](unittests/renderer/CameraSamplingTests.java) |
-| **Stage 8** | **סצנה עשירה (10+ גופים)** הכוללת מגוון אובייקטים, תאורות, שקיפויות, והשתקפויות מורכבות. | [`BonusStage8Tests.java`](unittests/renderer/BonusStage8Tests.java) |
-| **Stage 8** | **רינדור מזוויות שונות**, תוך שימוש במנגנון סיבוב מצלמה סביב ציר הראייה (`Camera.rotate`). | [`BonusStage8Tests.java`](unittests/renderer/BonusStage8Tests.java) |
-| **Stage 7** | **SpotLight: אלומה צרה (Narrow Beam)** לקבלת אפקט של זרקור ממוקד. | [`SpotLight.java`](src/lighting/SpotLight.java), [`LightsTests.java`](unittests/renderer/LightsTests.java) |
-| **Stage 8** | **ייעול הצללות (Max Distance)**: חיתוכים פוסלים גאומטריות הרחוקות ממקור האור למניעת חישובים מיותרים. | [`Intersectable.java`](src/geometries/api/Intersectable.java), [`GeometriesTests.java`](unittests/geometries/impl/GeometriesTests.java) |
-| **Stage 3-4** | מימוש מתקדם לגלילים (`Tube`, `Cylinder`) ופוליגונים, כולל חישובי חיתוך ודחיית השקות. | מבדקי `CylinderTests.java`, `TubeTests.java`, `PolygonTests.java` |
-
-*(הערה: משולש Möller-Trumbore לא צוין כבונוס כיוון ש-`Triangle` יורש חיתוכים ישירות מ-`Polygon`)*
-
----
-
-## 🔮 כיווני המשך ותכנון עתידי
-- הוספת מנגנון אופטימיזציה מבוסס חלוקה מרחבית (כגון `BVH` או `Grid`).
-- הרחבת מפענחי ה-XML/JSON לתמיכה מלאה בכל הגאומטריות (כולל Polygon ו-Cylinder) וטעינת מאפייני `kR` ו-`kT`.
-- שילוב תמיכה ב-Adaptive Super-Sampling (דגימה מסתגלת) לשיפור יעילות ה-Anti-Aliasing.
-- הוספת מנגנוני בדיקת רגרסיה חזותית להשוואת תמונות בין ריצות לתרחישים מורכבים.
+| MP1 sampling infrastructure | תשתית sampling מודולרית לפי DRY/RDD: הפרדה בין הגדרות, שטח הדגימה, נקודות הדגימה ובניית אלומת הקרניים. | `SamplingSettings`, `SamplingGrid`, `SamplingArea`, `RayBeamFactory`, `Sampling*Tests` |
+| MP1 Anti-Aliasing | Regular super-sampling configurable by rows/columns, sample area scale, and centralized color averaging. | `Mp01AntiAliasingTests`, `CameraSamplingTests`, `images/mp01_final_with_sampling.png` |
+| MP1 Multi-threading | Sequential rendering, Java parallel streams (`-1`), automatic worker count (`-2`), and explicit thread count through `PixelManager`. | `Camera.setMultithreading(...)`, `PixelManager`, `PixelManagerTests` |
+| MP2 Adaptive Super-Sampling | Recursive adaptive subdivision with color-threshold stopping, shared sample cache, configurable depth, and traced-ray counting for comparisons. | `AdaptiveSuperSampler`, `AdaptiveSuperSamplerTests`, `Mp02AdaptiveSuperSamplingComparisonTests`, `images/mp02_ass_main_image_ass-no-mt.png` |
+| Stage 8 showcase scene | סצנה עשירה עם יותר מ-10 גופים, כמה סוגי תאורה, חומרים שונים, שקיפות, השתקפויות וצללים. | `Stage8RequiredImageTests`, `Stage8CrazyShowcaseTests`, `BonusStage8Tests`, `images/stage8CrazyShowcase.png` |
+| Camera rotation bonus | Rotation around the camera viewing direction for alternate rendered viewpoints. | `Camera.Builder.rotate(...)`, `CameraTests`, `CameraIntegrationTests`, `BonusStage8Tests` |
+| SpotLight narrow beam | Focused spotlight exponent through `setNarrowBeam(...)`, including XML parsing support. | `SpotLight`, `LightsTests`, `LightSourceTests`, `SceneXmlParser` |
+| Max-distance intersections | Intersection queries support a maximum distance, useful for avoiding shadow hits beyond the light source. | `Intersectable`, `GeometriesTests`, `ShadowTests` |
+| Geometry robustness | Extra coverage for tubes, cylinders, polygons, normals, boundary cases, and intersection edge cases. | `TubeTests`, `CylinderTests`, `PolygonTests`, `GeometriesTests` |
 
 ---
-**תגי הגשה (Tags):** `PR03`, `PR04`, `PR07`
+
+## Submission tags
+
+`PR03` `PR04` `PR07`
