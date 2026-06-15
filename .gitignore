@@ -32,7 +32,6 @@ bin/
 .DS_Store
 
 ### Rendered images ###
-images/
 /CLAUDE.md
 /AGENTS.md
 /skills/GeometryNormals.md
