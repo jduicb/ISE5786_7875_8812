@@ -12,7 +12,11 @@ public enum RayTracerType {
    SIMPLE,
 
    /**
-    * A ray tracer that uses a regular grid acceleration structure.
+    * Reserved grid-acceleration tracer type.
+    * <p>
+    * The current camera builder rejects this type until a matching
+    * implementation is added.
+    * </p>
     */
    GRID
 }

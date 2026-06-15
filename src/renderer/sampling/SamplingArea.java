@@ -22,6 +22,9 @@ public final class SamplingArea {
      * @param pixelWidth physical pixel width
      * @param pixelHeight physical pixel height
      * @return sampling area in normalized pixel offsets
+     * @throws IllegalArgumentException if settings are {@code null}, pixel
+     *                                  dimensions are not positive, or the
+     *                                  sampling pattern is unsupported
      */
     public static SamplingArea fromPixel(SamplingSettings settings, double pixelWidth, double pixelHeight) {
         if (settings == null) throw new IllegalArgumentException("Sampling settings cannot be null");
@@ -67,6 +70,7 @@ public final class SamplingArea {
      * @param y sample y index
      * @param divisions number of lattice divisions per axis
      * @return normalized sample offset
+     * @throws IllegalArgumentException if {@code divisions} is not positive
      */
     public SamplePoint sampleAt(int x, int y, int divisions) {
         if (divisions <= 0) throw new IllegalArgumentException("Divisions must be positive");

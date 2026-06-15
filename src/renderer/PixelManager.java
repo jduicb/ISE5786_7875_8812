@@ -82,7 +82,10 @@ class PixelManager {
       return null;
    }
 
-   /** Finish pixel processing by updating and printing of progress percentage. */
+   /**
+    * Marks one pixel as completed and prints progress when the configured
+    * percentage interval has been reached.
+    */
    void pixelDone() {
       boolean flag       = false;
       int     percentage = 0;

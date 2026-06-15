@@ -29,6 +29,8 @@ class AdaptiveSuperSampler {
      * Constructs an adaptive sampler.
      * @param area sampling area to evaluate
      * @param evaluator sample color evaluator
+     * @throws IllegalArgumentException if the area, evaluator, recursion depth,
+     *                                  or color threshold is invalid
      */
     AdaptiveSuperSampler(SamplingArea area, SampleEvaluator evaluator) {
         if (area == null) throw new IllegalArgumentException("Sampling area cannot be null");

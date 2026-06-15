@@ -4,6 +4,11 @@ import primitives.Util;
 
 /**
  * Immutable configuration for two-dimensional sample generation.
+ * <p>
+ * The same settings object configures regular grid sampling and adaptive
+ * super-sampling so camera code can switch between both modes without
+ * duplicating parameter handling.
+ * </p>
  */
 public final class SamplingSettings {
     /** Default sampling configuration: one center sample. */
@@ -32,6 +37,7 @@ public final class SamplingSettings {
      * Creates rectangular grid sampling settings.
      * @param rows number of sample rows
      * @param columns number of sample columns
+     * @throws IllegalArgumentException if either dimension is not positive
      */
     public SamplingSettings(int rows, int columns) {
         this(rows, columns, 1d, SamplingPattern.GRID, SamplingShape.RECTANGLE);
@@ -44,6 +50,8 @@ public final class SamplingSettings {
      * @param areaScale scale applied to the sampled area
      * @param pattern sampling pattern
      * @param shape sampling area shape
+     * @throws IllegalArgumentException if dimensions, area scale, pattern, or
+     *                                  shape are invalid
      */
     public SamplingSettings(int rows, int columns, double areaScale, SamplingPattern pattern, SamplingShape shape) {
         this(rows, columns, areaScale, pattern, shape, false, 0, DEFAULT_ADAPTIVE_COLOR_TOLERANCE);
@@ -171,6 +179,7 @@ public final class SamplingSettings {
      * @param rows number of sample rows
      * @param columns number of sample columns
      * @return updated sampling settings
+     * @throws IllegalArgumentException if either dimension is not positive
      */
     public SamplingSettings setGrid(int rows, int columns) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,
@@ -181,6 +190,7 @@ public final class SamplingSettings {
      * Creates a copy with a different area scale.
      * @param areaScale scale applied to the sampled area
      * @return updated sampling settings
+     * @throws IllegalArgumentException if {@code areaScale} is negative
      */
     public SamplingSettings setAreaScale(double areaScale) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,
@@ -191,6 +201,7 @@ public final class SamplingSettings {
      * Creates a copy with a different pattern.
      * @param pattern sampling pattern
      * @return updated sampling settings
+     * @throws IllegalArgumentException if {@code pattern} is {@code null}
      */
     public SamplingSettings setPattern(SamplingPattern pattern) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,
@@ -201,6 +212,7 @@ public final class SamplingSettings {
      * Creates a copy with a different shape.
      * @param shape sampling area shape
      * @return updated sampling settings
+     * @throws IllegalArgumentException if {@code shape} is {@code null}
      */
     public SamplingSettings setShape(SamplingShape shape) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,
@@ -221,6 +233,7 @@ public final class SamplingSettings {
      * Creates a copy with a different adaptive depth.
      * @param depth adaptive recursion depth; zero disables adaptive sampling
      * @return updated sampling settings
+     * @throws IllegalArgumentException if {@code depth} is negative
      */
     public SamplingSettings setAdaptiveDepth(int depth) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,
@@ -231,6 +244,7 @@ public final class SamplingSettings {
      * Creates a copy with a different adaptive color tolerance.
      * @param tolerance color tolerance used to stop adaptive recursion
      * @return updated sampling settings
+     * @throws IllegalArgumentException if {@code tolerance} is negative
      */
     public SamplingSettings setAdaptiveColorTolerance(double tolerance) {
         return new SamplingSettings(rows, columns, areaScale, pattern, shape,

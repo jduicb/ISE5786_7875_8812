@@ -23,6 +23,7 @@ public final class RayBeamFactory {
      * @param up normalized local up vector
      * @param samples sample offsets
      * @return beam of rays through the sampled points
+     * @throws IllegalArgumentException if any argument is {@code null}
      */
     public static List<Ray> constructBeam(Point origin, Point center, Vector right, Vector up, List<SamplePoint> samples) {
         if (origin == null || center == null || right == null || up == null || samples == null)

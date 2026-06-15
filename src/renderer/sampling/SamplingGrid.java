@@ -22,6 +22,8 @@ public final class SamplingGrid {
      * @param width full width of the sampling area
      * @param height full height of the sampling area
      * @return sample offsets centered around (0,0)
+     * @throws IllegalArgumentException if settings are {@code null} or use an
+     *                                  unsupported sampling pattern
      */
     public static List<SamplePoint> generate(SamplingSettings settings, double width, double height) {
         if (settings == null) throw new IllegalArgumentException("Sampling settings cannot be null");

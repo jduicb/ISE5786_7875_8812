@@ -31,6 +31,11 @@ class SimpleRayTracer extends RayTracerBase {
         super(scene);
     }
 
+    /**
+     * Traces a primary or secondary ray and returns the visible color.
+     * @param ray ray to trace through the scene
+     * @return background color when nothing is hit, otherwise the shaded closest hit
+     */
     @Override
     Color traceRay(Ray ray) {
         var intersections = _scene.geometries.calcIntersections(ray);
@@ -118,7 +123,7 @@ class SimpleRayTracer extends RayTracerBase {
 
         if (closest == null) return _scene.background.scale(kx);
 
-        // Preprocess the recursive hit before calling calcColor on it — fixes NPE on reflected/refracted hits
+        // Preprocess the recursive hit before calling calcColor on it to prevent null cached data.
         if (!preprocessIntersection(closest, ray.direction())) return Color.BLACK;
 
         return calcColor(closest, level - 1, nextK).scale(kx);
