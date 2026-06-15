@@ -29,12 +29,23 @@ public class Material {
    public Material() {}
 
    /**
+    * Validates that a coefficient triad is non-negative in every channel.
+    * @param value coefficient value
+    * @param name coefficient name
+    */
+   private static void validateNonNegative(Double3 value, String name) {
+      if (value == null) throw new IllegalArgumentException(name + " cannot be null");
+      if (value._d1() < 0 || value._d2() < 0 || value._d3() < 0)
+         throw new IllegalArgumentException(name + " must be non-negative");
+   }
+
+   /**
     * Sets the ambient attenuation coefficient.
     * @param kA the RGB attenuation coefficient
     * @return this material
     */
    public Material setKA(Double3 kA) {
-      if (kA == null) throw new IllegalArgumentException("kA cannot be null");
+      validateNonNegative(kA, "kA");
       this.kA = kA;
       return this;
    }
@@ -45,8 +56,7 @@ public class Material {
     * @return this material
     */
    public Material setKA(double kA) {
-      this.kA = new Double3(kA);
-      return this;
+      return setKA(new Double3(kA));
    }
 
    /**
@@ -55,6 +65,7 @@ public class Material {
     * @return this material
     */
    public Material setKD(Double3 kD) {
+      validateNonNegative(kD, "kD");
       this.kD = kD;
       return this;
    }
@@ -65,8 +76,7 @@ public class Material {
     * @return this material
     */
    public Material setKD(double kD) {
-      this.kD = new Double3(kD);
-      return this;
+      return setKD(new Double3(kD));
    }
 
    /**
@@ -75,6 +85,7 @@ public class Material {
     * @return this material
     */
    public Material setKS(Double3 kS) {
+      validateNonNegative(kS, "kS");
       this.kS = kS;
       return this;
    }
@@ -85,6 +96,7 @@ public class Material {
     * @return this material
     */
    public Material setKR(Double3 kR) {
+      validateNonNegative(kR, "kR");
       this.kR = kR;
       return this;
    }
@@ -95,8 +107,7 @@ public class Material {
     * @return this material
     */
    public Material setKR(double kR) {
-      this.kR = new Double3(kR);
-      return this;
+      return setKR(new Double3(kR));
    }
 
    /**
@@ -105,6 +116,7 @@ public class Material {
     * @return this material
     */
    public Material setKT(Double3 kT) {
+      validateNonNegative(kT, "kT");
       this.kT = kT;
       return this;
    }
@@ -115,8 +127,7 @@ public class Material {
     * @return this material
     */
    public Material setKT(double kT) {
-      this.kT = new Double3(kT);
-      return this;
+      return setKT(new Double3(kT));
    }
 
    /**
@@ -125,8 +136,7 @@ public class Material {
     * @return this material
     */
    public Material setKS(double kS) {
-      this.kS = new Double3(kS);
-      return this;
+      return setKS(new Double3(kS));
    }
 
    /**

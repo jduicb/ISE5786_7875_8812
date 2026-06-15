@@ -32,11 +32,21 @@ public class PointLight extends Light implements LightSource {
     }
 
     /**
+     * Validates that an attenuation coefficient is non-negative.
+     * @param value coefficient value
+     * @param name coefficient name
+     */
+    private static void validateNonNegative(double value, String name) {
+        if (value < 0) throw new IllegalArgumentException(name + " must be non-negative");
+    }
+
+    /**
      * Sets the constant attenuation coefficient.
      * @param kC constant attenuation coefficient
      * @return this light
      */
     public PointLight setKc(double kC) {
+        validateNonNegative(kC, "kC");
         this._kC = kC;
         return this;
     }
@@ -47,6 +57,7 @@ public class PointLight extends Light implements LightSource {
      * @return this light
      */
     public PointLight setKl(double kL) {
+        validateNonNegative(kL, "kL");
         this._kL = kL;
         return this;
     }
@@ -57,6 +68,7 @@ public class PointLight extends Light implements LightSource {
      * @return this light
      */
     public PointLight setKq(double kQ) {
+        validateNonNegative(kQ, "kQ");
         this._kQ = kQ;
         return this;
     }

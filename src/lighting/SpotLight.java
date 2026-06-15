@@ -21,7 +21,7 @@ public class SpotLight extends PointLight {
     /**
      * Spotlight beam exponent. Higher values create a narrower beam.
      */
-    private int _narrowBeam = 1;
+    private double _narrowBeam = 1;
 
     /**
      * Constructs a spot light at the given position pointing in the given direction.
@@ -107,7 +107,8 @@ public class SpotLight extends PointLight {
      * @param narrowBeam the exponent used to narrow the spotlight beam
      * @return this light (fluent)
      */
-    public SpotLight setNarrowBeam(int narrowBeam) {
+    public SpotLight setNarrowBeam(double narrowBeam) {
+        if (narrowBeam <= 0) throw new IllegalArgumentException("narrowBeam must be positive");
         _narrowBeam = narrowBeam;
         return this;
     }

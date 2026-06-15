@@ -71,6 +71,27 @@ class LightSourceTests {
          light.getIntensity(new Point(10, 0, 0)),
          "Point light intensity should be divided by kC + kL*d + kQ*d^2");
    }
+
+   /**
+    * Verifies that point light attenuation coefficients cannot be negative.
+    */
+   @Test
+   void testPointLightRejectsNegativeAttenuation() {
+      PointLight light = new PointLight(
+         new Color(100, 100, 100),
+         Point.ZERO);
+
+      assertThrows(IllegalArgumentException.class,
+         () -> light.setKc(-0.1),
+         "kC should reject negative attenuation");
+      assertThrows(IllegalArgumentException.class,
+         () -> light.setKl(-0.1),
+         "kL should reject negative attenuation");
+      assertThrows(IllegalArgumentException.class,
+         () -> light.setKq(-0.1),
+         "kQ should reject negative attenuation");
+   }
+
    /**
     * Verifies that the narrow-beam spotlight focuses the light correctly
     * using the power exponent on the directional projection.
@@ -95,6 +116,25 @@ class LightSourceTests {
               narrowLight.getIntensity(new Point(0, 10, 0)),
               "Narrow-beam spotlight should attenuate intensity by projection^narrowBeam");
    }
+
+   /**
+    * Verifies that spotlight narrow-beam exponent must be positive.
+    */
+   @Test
+   void testSpotLightRejectsNonPositiveNarrowBeam() {
+      SpotLight light = new SpotLight(
+         new Color(100, 100, 100),
+         Point.ZERO,
+         new Vector(0, 0, -1));
+
+      assertThrows(IllegalArgumentException.class,
+         () -> light.setNarrowBeam(0),
+         "narrowBeam should reject zero");
+      assertThrows(IllegalArgumentException.class,
+         () -> light.setNarrowBeam(-1),
+         "narrowBeam should reject negative values");
+   }
+
    /**
     * Verifies the point light boundary case at the light position.
     */
