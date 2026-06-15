@@ -12,7 +12,7 @@ The renderer builds a complete image pipeline: camera rays, geometry intersectio
 | Showcase | What it demonstrates | Output |
 | :--- | :--- | :--- |
 | Stage 8 scene | Complex scene, materials, reflections, transparency, lighting | ![Stage 8 showcase](images/stage8CrazyShowcase.png) |
-| MP1 super-sampling | Regular grid anti-aliasing, averaged color samples | ![MP1 super sampling](images/mp01_final_with_sampling.png) |
+| MP1 super-sampling | Regular grid anti-aliasing, averaged color samples | ![MP1 super sampling](images/mp02_ass_main_image_regular-aa-no-mt.png) |
 | MP2 ASS | Adaptive Super-Sampling comparison render | ![MP2 adaptive super sampling](images/mp02_ass_main_image_ass-no-mt.png) |
 
 Generated images are written to `images/` by `ImageWriter.writeToImage(...)`.
@@ -233,7 +233,7 @@ Existing examples:
 | Topic | מה מומש / What was implemented | Evidence |
 | :--- | :--- | :--- |
 | MP1 sampling infrastructure | תשתית sampling מודולרית לפי DRY/RDD: הפרדה בין הגדרות, שטח הדגימה, נקודות הדגימה ובניית אלומת הקרניים. | `SamplingSettings`, `SamplingGrid`, `SamplingArea`, `RayBeamFactory`, `Sampling*Tests` |
-| MP1 Anti-Aliasing | Regular super-sampling configurable by rows/columns, sample area scale, and centralized color averaging. | `Mp01AntiAliasingTests`, `CameraSamplingTests`, `images/mp01_final_with_sampling.png` |
+| MP1 Anti-Aliasing | Regular super-sampling configurable by rows/columns, sample area scale, and centralized color averaging. | `Mp01AntiAliasingTests`, `CameraSamplingTests`, `images/mp02_ass_main_image_regular-aa-no-mt.png` |
 | MP1 Multi-threading | Sequential rendering, Java parallel streams (`-1`), automatic worker count (`-2`), and explicit thread count through `PixelManager`. | `Camera.setMultithreading(...)`, `PixelManager`, `PixelManagerTests` |
 | MP2 Adaptive Super-Sampling | Recursive adaptive subdivision with color-threshold stopping, shared sample cache, configurable depth, and traced-ray counting for comparisons. | `AdaptiveSuperSampler`, `AdaptiveSuperSamplerTests`, `Mp02AdaptiveSuperSamplingComparisonTests`, `images/mp02_ass_main_image_ass-no-mt.png` |
 | Stage 8 showcase scene | סצנה עשירה עם יותר מ-10 גופים, כמה סוגי תאורה, חומרים שונים, שקיפות, השתקפויות וצללים. | `Stage8RequiredImageTests`, `Stage8CrazyShowcaseTests`, `BonusStage8Tests`, `images/stage8CrazyShowcase.png` |

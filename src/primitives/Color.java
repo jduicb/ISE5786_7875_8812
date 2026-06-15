@@ -33,10 +33,10 @@ public final class Color {
    /**
     * Internal RGB components stored as non-negative double values.
     */
-   private final Double3       _rgb;
+   private final Double3  _rgb;
 
    /** The black color = (0,0,0) */
-   public static final Color   BLACK = new Color();
+   public static final Color  BLACK = new Color();
 
    /** Private constructor for creating the constant black color. */
    private Color() { _rgb = Double3.ZERO; }
@@ -145,7 +145,6 @@ public final class Color {
    public double difference(Color other) {
       return _rgb.difference(other._rgb);
    }
-
    /**
     * Tolerant equality based on {@code DELTA} per RGB component.
     * Intended for floating-point comparisons in rendering and tests.
@@ -191,11 +190,10 @@ public final class Color {
     */
    @Override
    public int hashCode() {
-      long q1     = Math.round(_rgb._d1() / DELTA);
-      long q2     = Math.round(_rgb._d2() / DELTA);
-      long q3     = Math.round(_rgb._d3() / DELTA);
-
-      int  result = Long.hashCode(q1);
+      long q1 = Math.round(_rgb._d1() / DELTA);
+      long q2 = Math.round(_rgb._d2() / DELTA);
+      long q3  = Math.round(_rgb._d3() / DELTA);
+      int result = Long.hashCode(q1);
       result = 31 * result + Long.hashCode(q2);
       result = 31 * result + Long.hashCode(q3);
       return result;

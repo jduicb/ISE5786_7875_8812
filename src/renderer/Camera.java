@@ -4,7 +4,6 @@ import java.util.MissingResourceException;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
-
 import primitives.Color;
 import primitives.Point;
 import primitives.Ray;
@@ -26,7 +25,6 @@ import scene.Scene;
  * </p>
  */
 public class Camera implements Cloneable {
-
     // ============ Camera Fields (Not final per instructions) ============
     /** Camera location point in 3D space */
     private Point _p0;
@@ -79,16 +77,13 @@ public class Camera implements Cloneable {
     private Camera() {}
     /**
      * Returns a new camera builder.
-     *
      * @return a fresh {@link Builder} instance
      */
     public static Builder getBuilder() {
         return new Builder();
     }
-
     /**
      * Constructs a ray from the camera eye through the centre of pixel (xIndex, yIndex).
-     *
      * @param xIndex zero-based pixel column (left = 0)
      * @param yIndex zero-based pixel row (top = 0)
      * @return ray from {@code p0} through the pixel centre
@@ -97,136 +92,17 @@ public class Camera implements Cloneable {
         Point pPixel = constructPixelPoint(xIndex, yIndex, 0, 0);
         return new Ray(_p0, pPixel.subtract(_p0));
     }
-
     /**
      * Constructs a beam of rays from the camera eye through sampled points in a pixel.
-     *
      * @param xIndex zero-based pixel column (left = 0)
      * @param yIndex zero-based pixel row (top = 0)
      * @return rays from {@code p0} through the sampled pixel area
      */
     public List<Ray> constructRayBeam(int xIndex, int yIndex) {
         if (samplingSettings.isSingleSample()) return List.of(constructRay(xIndex, yIndex));
-
         Point pixelCenter = constructPixelCenter(xIndex, yIndex);
         return RayBeamFactory.constructBeam(_p0, pixelCenter, _vRight, _vUp, samplePoints);
     }
-
-    /**
-     * Calculates the center point of a pixel on the view plane.
-     * @param xIndex zero-based pixel column
-     * @param yIndex zero-based pixel row
-     * @return pixel center point
-     */
-    private Point constructPixelCenter(int xIndex, int yIndex) {
-        return constructPixelPoint(xIndex, yIndex, 0, 0);
-    }
-
-    /**
-     * Calculates a point inside a pixel on the view plane.
-     * @param xIndex zero-based pixel column
-     * @param yIndex zero-based pixel row
-     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
-     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
-     * @return requested point inside the pixel
-     */
-    private Point constructPixelPoint(int xIndex, int yIndex, double offsetX, double offsetY) {
-        double xJ = (xIndex - (_nX - 1) / 2.0 + offsetX) * _pW;
-        double yI = ((_nY - 1) / 2.0 - yIndex + offsetY) * _pH;
-        Point pPixel = _pCenter;
-        if (!Util.isZero(xJ)) {
-            pPixel = pPixel.add(_vRight.scale(xJ));
-        }
-        if (!Util.isZero(yI)) {
-            pPixel = pPixel.add(_vUp.scale(yI));
-        }
-        return pPixel;
-    }
-
-    /**
-     * Constructs a ray through a specific offset inside a pixel.
-     * @param xIndex zero-based pixel column
-     * @param yIndex zero-based pixel row
-     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
-     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
-     * @return ray from {@code p0} through the requested pixel sample
-     */
-    private Ray constructRay(int xIndex, int yIndex, double offsetX, double offsetY) {
-        Point pPixel = constructPixelPoint(xIndex, yIndex, offsetX, offsetY);
-        return new Ray(_p0, pPixel.subtract(_p0));
-    }
-
-    /**
-     * Renders the entire image by casting a ray through every pixel.
-     * @return this camera
-     */
-    public Camera renderImage() {
-        tracedRayCount = new AtomicLong();
-        pixelManager = new PixelManager(_nY, _nX, printInterval);
-        return switch (threadsCount) {
-            case 0 -> renderImageNoThreads();
-            case -1 -> renderImageStream();
-            default -> renderImageRawThreads();
-        };
-    }
-
-    /**
-     * Renders the image using the current thread only.
-     * @return this camera
-     */
-    private Camera renderImageNoThreads() {
-        for (int i = 0; i < _nY; i++)
-            for (int j = 0; j < _nX; j++)
-                castRay(j, i);
-        return this;
-    }
-    /**
-     * Renders the image using a parallel stream over a flat pixel range.
-     * @return this camera
-     */
-    private Camera renderImageStream() {
-        IntStream.range(0, _nY * _nX).parallel().forEach(index -> {
-            int row = index / _nX;
-            int col = index % _nX;
-            castRay(col, row);
-        });
-        return this;
-    }
-    /**
-     * Renders the image using raw worker threads coordinated by {@link PixelManager}.
-     * @return this camera
-     */
-    private Camera renderImageRawThreads() {
-        int count = threadsCount;
-        Thread[] threads = new Thread[count];
-        AtomicReference<RuntimeException> error = new AtomicReference<>();
-        for (int i = 0; i < count; i++) {
-            threads[i] = new Thread(() -> {
-                try {
-                    PixelManager.Pixel pixel;
-                    while (error.get() == null && (pixel = pixelManager.nextPixel()) != null) {
-                        castRay(pixel.col(), pixel.row());
-                    }
-                } catch (RuntimeException e) {
-                    error.compareAndSet(null, e);
-                }
-            });
-            threads[i].start();
-        }
-
-        for (Thread thread : threads) {
-            try {
-                thread.join();
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Rendering thread was interrupted", e);
-            }
-        }
-
-        if (error.get() != null) throw error.get();
-        return this;
-    }
-
     /**
      * Overlays a grid on the current image at the given pixel interval.
      * @param interval pixel spacing between grid lines
@@ -249,7 +125,6 @@ public class Camera implements Cloneable {
         _imageWriter.writeToImage(fileName);
         return this;
     }
-
     /**
      * Returns the number of ray color evaluations performed during the latest render.
      * @return traced ray count
@@ -257,53 +132,7 @@ public class Camera implements Cloneable {
     public long getTracedRayCount() {
         return tracedRayCount.get();
     }
-
-    /**
-     * Casts a ray through pixel (xIndex, yIndex), traces it, and writes the color.
-     * @param xIndex pixel column
-     * @param yIndex pixel row
-     */
-    private void castRay(int xIndex, int yIndex) {
-        try {
-            Color color = samplingSettings.isAdaptiveEnabled()
-                    ? castAdaptiveSuperSamplingRay(xIndex, yIndex)
-                    : castRegularSamplingRay(xIndex, yIndex);
-            _imageWriter.writePixel(xIndex, yIndex, color);
-        } finally {
-            pixelManager.pixelDone();
-        }
-    }
-
-    /**
-     * Casts the regular sampling ray beam through one pixel.
-     * @param xIndex pixel column
-     * @param yIndex pixel row
-     * @return averaged color
-     */
-    private Color castRegularSamplingRay(int xIndex, int yIndex) {
-        List<Ray> rays = constructRayBeam(xIndex, yIndex);
-        tracedRayCount.addAndGet(rays.size());
-        return _rayTracer.traceRays(rays);
-    }
-
-    /**
-     * Casts an adaptively sampled ray beam through one pixel.
-     * @param xIndex pixel column
-     * @param yIndex pixel row
-     * @return adaptive averaged color
-     */
-    private Color castAdaptiveSuperSamplingRay(int xIndex, int yIndex) {
-        SamplingArea area = SamplingArea.fromPixel(samplingSettings, _pW, _pH);
-        AdaptiveSuperSampler sampler = new AdaptiveSuperSampler(area,
-                sample -> {
-                    tracedRayCount.incrementAndGet();
-                    return _rayTracer.traceRay(constructRay(xIndex, yIndex, sample.dx(), sample.dy()));
-                });
-
-        return sampler.samplePixel();
-    }
     // ================== BUILDER CLASS ==================
-
     /**
      * Builder pattern for constructing immutable Camera instances.
      * <p>
@@ -313,7 +142,6 @@ public class Camera implements Cloneable {
      * </p>
      */
     public static class Builder {
-
         /** The mutable camera object being built */
         private final Camera _camera = new Camera();
         // --- Builder Helper Fields ---
@@ -457,6 +285,47 @@ public class Camera implements Cloneable {
             return this;
         }
         /**
+         * Sets progress print interval for rendering.
+         * @param interval progress interval; zero disables printing
+         * @return this builder
+         */
+        public Builder setDebugPrint(double interval) {
+            if (interval < 0) throw new IllegalArgumentException("Debug print interval cannot be negative");
+            _camera.printInterval = interval;
+            return this;
+        }
+        /**
+         * Validates all parameters, calculates helper fields, and returns a cloned Camera.
+         * Must follow the exact sequence defined in the project instructions.
+         * @return a completed Camera clone
+         */
+        public Camera build() {
+            checkResolution();
+            checkLocationAndDirection();
+            checkViewPlane();
+            if (_camera._rayTracer == null) {
+                setRayTracer(new Scene("default"), RayTracerType.SIMPLE);
+            }
+            try {
+                return (Camera) _camera.clone();
+            } catch (CloneNotSupportedException e) {
+                return null;
+            }
+        }
+        /**
+         * Sets the ray tracer strategy on the camera.
+         * @param scene the scene to trace
+         * @param type  the ray tracer type to use
+         * @return this builder
+         */
+        public Builder setRayTracer(Scene scene, RayTracerType type) {
+            _camera._rayTracer = switch (type) {
+                case SIMPLE -> new SimpleRayTracer(scene);
+                default -> throw new IllegalArgumentException("Unknown ray tracer type: " + type);
+            };
+            return this;
+        }
+        /**
          * Enables or disables adaptive super sampling.
          * @param enabled whether adaptive super sampling should be enabled
          * @return this builder
@@ -515,7 +384,6 @@ public class Camera implements Cloneable {
         public Builder setMultithreading(int threads) {
             if (threads < -2)
                 throw new IllegalArgumentException("Multithreading parameter must be -2 or higher");
-
             if (threads == -2) {
                 int cores = Runtime.getRuntime().availableProcessors() - SPARE_THREADS;
                 _camera.threadsCount = cores <= 2 ? 1 : cores;
@@ -524,49 +392,7 @@ public class Camera implements Cloneable {
             }
             return this;
         }
-        /**
-         * Sets progress print interval for rendering.
-         * @param interval progress interval; zero disables printing
-         * @return this builder
-         */
-        public Builder setDebugPrint(double interval) {
-            if (interval < 0) throw new IllegalArgumentException("Debug print interval cannot be negative");
-            _camera.printInterval = interval;
-            return this;
-        }
-        /**
-         * Validates all parameters, calculates helper fields, and returns a cloned Camera.
-         * Must follow the exact sequence defined in the project instructions.
-         *
-         * @return a completed Camera clone
-         */
-        public Camera build() {
-            checkResolution();
-            checkLocationAndDirection();
-            checkViewPlane();
-            if (_camera._rayTracer == null) {
-                setRayTracer(new Scene("default"), RayTracerType.SIMPLE);
-            }
-            try {
-                return (Camera) _camera.clone();
-            } catch (CloneNotSupportedException e) {
-                return null;
-            }
-        }
         // ================== VALIDATION METHODS ==================
-        /**
-         * Sets the ray tracer strategy on the camera.
-         * @param scene the scene to trace
-         * @param type  the ray tracer type to use
-         * @return this builder
-         */
-        public Builder setRayTracer(Scene scene, RayTracerType type) {
-            _camera._rayTracer = switch (type) {
-                case SIMPLE -> new SimpleRayTracer(scene);
-                default -> throw new IllegalArgumentException("Unknown ray tracer type: " + type);
-            };
-            return this;
-        }
         /** Checks that resolution values are strictly positive, then creates the ImageWriter. */
         private void checkResolution() {
             if (_camera._nX <= 0 || _camera._nY <= 0) {
@@ -588,44 +414,36 @@ public class Camera implements Cloneable {
             if (_bVUp == null) {
                 _bVUp = new Vector(0, 1, 0);
             }
-
             // Calculate vTo
             if (_bVTo != null) {
                 _camera._vTo = _bVTo.normalize();
             } else {
                 _camera._vTo = _bTarget.subtract(_camera._p0).normalize();
             }
-
             // Calculate vRight (Throws specific error if parallel)
             try {
                 _camera._vRight = _camera._vTo.crossProduct(_bVUp).normalize();
             } catch (IllegalArgumentException e) {
                 throw new IllegalArgumentException("Camera vTo and vUp vectors cannot be parallel.", e);
             }
-
             // Calculate true orthogonal vUp
             _camera._vUp = _camera._vRight.crossProduct(_camera._vTo).normalize();
-
             // Apply Bonus Rotation if requested
             if (!Util.isZero(_bAngleDegrees)) {
                 double cosA = Math.cos(Math.toRadians(_bAngleDegrees));
                 double sinA = Math.sin(Math.toRadians(_bAngleDegrees));
-
                 Vector newVUp;
                 if (Util.isZero(cosA)) newVUp = _camera._vRight.scale(sinA);
                 else if (Util.isZero(sinA)) newVUp = _camera._vUp.scale(cosA);
                 else newVUp = _camera._vUp.scale(cosA).add(_camera._vRight.scale(sinA));
-
                 Vector newVRight;
                 if (Util.isZero(cosA)) newVRight = _camera._vUp.scale(-sinA);
                 else if (Util.isZero(sinA)) newVRight = _camera._vRight.scale(cosA);
                 else newVRight = _camera._vRight.scale(cosA).add(_camera._vUp.scale(-sinA));
-
                 _camera._vUp = newVUp.normalize();
                 _camera._vRight = newVRight.normalize();
             }
         }
-
         /** Validates view plane physical sizes and computes helper fields (center point, pixel sizes). */
         private void checkViewPlane() {
             if (Util.isZero(_camera._width) || _camera._width < 0) {
@@ -637,12 +455,160 @@ public class Camera implements Cloneable {
             if (Util.isZero(_camera._distance) || _camera._distance < 0) {
                 throw new IllegalArgumentException("View plane distance must be positive.");
             }
-
             // Calculate helper fields
             _camera._pCenter = _camera._p0.add(_camera._vTo.scale(_camera._distance));
             _camera._pW = _camera._width / _camera._nX;
             _camera._pH = _camera._height / _camera._nY;
             _camera.samplePoints = SamplingGrid.generate(_camera.samplingSettings, _camera._pW, _camera._pH);
         }
+    }
+    /**
+     * Renders the entire image by casting a ray through every pixel.
+     * @return this camera
+     */
+    public Camera renderImage() {
+        tracedRayCount = new AtomicLong();
+        pixelManager = new PixelManager(_nY, _nX, printInterval);
+        return switch (threadsCount) {
+            case 0 -> renderImageNoThreads();
+            case -1 -> renderImageStream();
+            default -> renderImageRawThreads();
+        };
+    }
+    /**
+     * Renders the image using the current thread only.
+     * @return this camera
+     */
+    private Camera renderImageNoThreads() {
+        for (int i = 0; i < _nY; i++)
+            for (int j = 0; j < _nX; j++)
+                castRay(j, i);
+        return this;
+    }
+    /**
+     * Renders the image using raw worker threads coordinated by {@link PixelManager}.
+     * @return this camera
+     */
+    private Camera renderImageRawThreads() {
+        int count = threadsCount;
+        Thread[] threads = new Thread[count];
+        AtomicReference<RuntimeException> error = new AtomicReference<>();
+        for (int i = 0; i < count; i++) {
+            threads[i] = new Thread(() -> {
+                try {
+                    PixelManager.Pixel pixel;
+                    while (error.get() == null && (pixel = pixelManager.nextPixel()) != null) {
+                        castRay(pixel.col(), pixel.row());
+                    }
+                } catch (RuntimeException e) {
+                    error.compareAndSet(null, e);
+                }
+            });
+            threads[i].start();
+        }
+        for (Thread thread : threads) {
+            try {
+                thread.join();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Rendering thread was interrupted", e);
+            }
+        }
+        if (error.get() != null) throw error.get();
+        return this;
+    }
+    /**
+     * Renders the image using a parallel stream over a flat pixel range.
+     * @return this camera
+     */
+    private Camera renderImageStream() {
+        IntStream.range(0, _nY * _nX).parallel().forEach(index -> {
+            int row = index / _nX;
+            int col = index % _nX;
+            castRay(col, row);
+        });
+        return this;
+    }
+    /**
+     * Casts a ray through pixel (xIndex, yIndex), traces it, and writes the color.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     */
+    private void castRay(int xIndex, int yIndex) {
+        try {
+            Color color = samplingSettings.isAdaptiveEnabled()
+                    ? castAdaptiveSuperSamplingRay(xIndex, yIndex)
+                    : castRegularSamplingRay(xIndex, yIndex);
+            _imageWriter.writePixel(xIndex, yIndex, color);
+        } finally {
+            pixelManager.pixelDone();
+        }
+    }
+    /**
+     * Casts the regular sampling ray beam through one pixel.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     * @return averaged color
+     */
+    private Color castRegularSamplingRay(int xIndex, int yIndex) {
+        List<Ray> rays = constructRayBeam(xIndex, yIndex);
+        tracedRayCount.addAndGet(rays.size());
+        return _rayTracer.traceRays(rays);
+    }
+    /**
+     * Casts an adaptively sampled ray beam through one pixel.
+     * @param xIndex pixel column
+     * @param yIndex pixel row
+     * @return adaptive averaged color
+     */
+    private Color castAdaptiveSuperSamplingRay(int xIndex, int yIndex) {
+        SamplingArea area = SamplingArea.fromPixel(samplingSettings, _pW, _pH);
+        AdaptiveSuperSampler sampler = new AdaptiveSuperSampler(area,
+                sample -> {
+                    tracedRayCount.incrementAndGet();
+                    return _rayTracer.traceRay(constructRay(xIndex, yIndex, sample.dx(), sample.dy()));
+                });
+        return sampler.samplePixel();
+    }
+    /**
+     * Calculates the center point of a pixel on the view plane.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @return pixel center point
+     */
+    private Point constructPixelCenter(int xIndex, int yIndex) {
+        return constructPixelPoint(xIndex, yIndex, 0, 0);
+    }
+    /**
+     * Calculates a point inside a pixel on the view plane.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
+     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
+     * @return requested point inside the pixel
+     */
+    private Point constructPixelPoint(int xIndex, int yIndex, double offsetX, double offsetY) {
+        double xJ = (xIndex - (_nX - 1) / 2.0 + offsetX) * _pW;
+        double yI = ((_nY - 1) / 2.0 - yIndex + offsetY) * _pH;
+        Point pPixel = _pCenter;
+        if (!Util.isZero(xJ)) {
+            pPixel = pPixel.add(_vRight.scale(xJ));
+        }
+        if (!Util.isZero(yI)) {
+            pPixel = pPixel.add(_vUp.scale(yI));
+        }
+        return pPixel;
+    }
+    /**
+     * Constructs a ray through a specific offset inside a pixel.
+     * @param xIndex zero-based pixel column
+     * @param yIndex zero-based pixel row
+     * @param offsetX horizontal offset in the pixel, from -0.5 to 0.5
+     * @param offsetY vertical offset in the pixel, from -0.5 to 0.5
+     * @return ray from {@code p0} through the requested pixel sample
+     */
+    private Ray constructRay(int xIndex, int yIndex, double offsetX, double offsetY) {
+        Point pPixel = constructPixelPoint(xIndex, yIndex, offsetX, offsetY);
+        return new Ray(_p0, pPixel.subtract(_p0));
     }
 }

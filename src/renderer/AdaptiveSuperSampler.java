@@ -35,13 +35,11 @@ class AdaptiveSuperSampler {
     AdaptiveSuperSampler(SamplingArea area, SampleEvaluator evaluator) {
         if (area == null) throw new IllegalArgumentException("Sampling area cannot be null");
         if (evaluator == null) throw new IllegalArgumentException("Sample evaluator cannot be null");
-
         SamplingSettings samplingSettings = area.settings();
         int depth = samplingSettings.adaptiveDepth();
         double colorThreshold = samplingSettings.adaptiveColorTolerance();
         if (depth <= 0) throw new IllegalArgumentException("Depth must be positive");
         if (colorThreshold < 0) throw new IllegalArgumentException("Color threshold must be non-negative");
-
         this.depth = depth;
         this.divisions = 1 << (depth - 1);
         this.colorThreshold = colorThreshold;
