@@ -250,6 +250,15 @@ Existing examples:
 
 ---
 
+## Reports
+
+The project's PDF reports:
+
+- [MP01 report (Hebrew)](דוח_MP01_מעודכן_7875_8812_תמונות_חדשות_מתוקן%20%281%29.pdf)
+- [MP02 report (Hebrew)](דוח_MP02_מעודכן_7875_8812_עם_תמונות.pdf)
+
+---
+
 ## Submission tags
 
 `PR03` `PR04` `PR07`
